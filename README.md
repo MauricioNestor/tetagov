@@ -1,2 +1,2 @@
 # Feed público do TetaGov
-Gerado pelo GitHub Actions. Links de publicações, não editais verificados.
+Gerado pelo GitHub Actions. Dados estruturados com origem por campo; extração parcial, confira o edital.
