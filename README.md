@@ -1,4 +1,4 @@
-# TetaGov · v0.1.0
+# TetaGov · v0.1.1
 
 Radar pessoal de concursos públicos, processos seletivos e publicações relacionadas. O app prioriza oportunidades pelas preferências do usuário, sem remover cargos incompatíveis.
 
@@ -61,7 +61,7 @@ A compilação Android, o layout em navegador real e as integrações em rede n�
 ## Próximas etapas
 - Validar cada integração com requisições reais e chaves autorizadas; registrar falhas, ajustar seletores HTML.
 - Extrair tabelas de cargos, requisitos e salários dos editais, com página de evidência; tratar retificações e planos de carreira.
-- Agendamento e notificações nativas em segundo plano; distâncias por rota.
+- Distâncias por rota; notificações de retificações e prazos.
 - Assinatura de APK release e hospedagem privada do feed, se desejado.
 
 ## Backend público deste repositório
@@ -71,3 +71,6 @@ https://raw.githubusercontent.com/MauricioNestor/tetagov/feed/data/YYYY-MM-DD.js
 O Android inicia em modo real, com esta URL configurada. A prévia web permanece em modo demonstrativo, podendo ser alternada para real.
 A branch pública contém apenas links e metadados mínimos de fontes públicas; não distribui trechos de diários, catálogos comerciais ou credenciais. Editais do Brasil é consultado diretamente no app pelo catálogo aberto. A API QAPI e os endpoints autenticados permanecem disponíveis no coletor local, mas não republicados no feed público. Os status parciais ou erros são exibidos conforme a consulta.
 A configuração dos requisitos deve ser preenchida pelo usuário na primeira utilização real; nenhuma qualificação específica é presumida pela APK.
+
+## Notificações (v0.1.1)
+A Activity solicita a permissão do Android 13+ e registra um JobScheduler persistente de rede, configurável em Configurações → Notificações (padrão: 1 hora). O job lê o feed público da data corrente. A primeira leitura estabelece a referência; somente IDs novos são contados. Não há notificação para cada atualização manual. Os horários são aproximados e dependem das restrições de bateria e rede do Android. O alerta identifica registros de concurso, que ainda precisam ser conferidos. O histórico e a configuração permanecem na instalação local. A interface exibe falhas de fontes em formato curto e permanece navegável durante a coleta.

@@ -13,3 +13,40 @@ test('UI renderiza feed, detalhes, favoritos e configurações sem erro de execu
  const date=C.localDate();await handlers.change({target:{id:'importFeed',files:[{size:500,text:async()=>JSON.stringify({schemaVersion:1,date,items:[{id:'t',date,title:'Teste importado',city:'Cascavel',url:'https://example.com'}]})}]}});
  assert.match(main(),/Teste importado/);assert.doesNotMatch(main(),/Modo demonstração/);assert.match(main(),/JSON importado/);click('expand',{i:'0'});assert.match(main(),/A conferir/);
 });
+
+test('feed chega antes das outras fontes e TLS não despeja stack trace',async()=>{
+ const nodes={},handlers={},store={'tetagov:settings':JSON.stringify({mode:'live',sourceQD:true,sourceEDB:false,feedUrl:'https://example.com/{date}.json'})};
+ const doc={getElementById:id=>nodes[id]??(nodes[id]={textContent:'',innerHTML:'',classList:{toggle(){},add(){},remove(){}}}),addEventListener:(event,cb)=>handlers[event]=cb};
+ let rejectQD,qdCalls=0;
+ const date=C.localDate(),payload={schemaVersion:1,date,items:[{id:'pr1',city:'Localidade a confirmar',title:'Câmara de Paranaguá - PR abre concurso público',date,url:'https://example.com/editais',kind:'publication'}],sources:[{name:'Dados.gov.br',status:'error'}]};
+ const fetch=async url=>{if(url.startsWith('https://example.com/'))return {ok:true,json:async()=>payload};qdCalls++;return new Promise((res,rej)=>rejectQD=rej)};
+ const context={Core:C,document:doc,window:{scrollTo(){},open(){}},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},fetch,setTimeout:()=>0,clearTimeout(){},navigator:{},URLSearchParams,AbortSignal,console};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../web/ui.js'),'utf8'),context);
+ await new Promise(setImmediate);
+ assert.match(nodes.main.innerHTML,/Paranaguá · PR|Paranaguá/);
+ assert.match(nodes.main.innerHTML,/Consultando fontes/);
+ rejectQD(new Error('Read error SSL routines:OPENSSL_internal:SSLV3_ALERT_HANDSHAKE_FAILURE '+('X'.repeat(500))));
+ await new Promise(setImmediate);
+ assert.match(nodes.main.innerHTML,/Consulta parcial · 1 registros/);
+ assert.doesNotMatch(nodes.main.innerHTML,/OPENSSL|SSLV3|HANDSHAKE|XXXX/);
+ assert.equal(qdCalls,1);
+ handlers.click({target:{closest:()=>({dataset:{act:'sources'}})}});
+ assert.match(nodes.main.innerHTML,/Falha na conexão segura \(TLS\)/);
+ assert.doesNotMatch(nodes.main.innerHTML,/OPENSSL|SSLV3|HANDSHAKE|XXXX/);
+});
+
+test('preferências de notificação são persistidas e entregues à ponte Android',()=>{
+ const nodes={},handlers={},calls=[],store={'tetagov:settings':JSON.stringify({mode:'live',sourceQD:false,sourceEDB:false,feedUrl:'',notificationsEnabled:true,notificationHours:1})};
+ const bridge={configureNotifications:(...args)=>calls.push(args),notificationStatus:()=> 'Ativas · verificação aproximada a cada 1h'};
+ const doc={getElementById:id=>nodes[id]??(nodes[id]={textContent:'',innerHTML:'',classList:{toggle(){},add(){},remove(){}}}),addEventListener:(event,cb)=>handlers[event]=cb};
+ const context={Core:C,document:doc,window:{AndroidBridge:bridge,scrollTo(){},open(){}},AndroidBridge:bridge,localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},setTimeout:()=>0,clearTimeout(){},navigator:{},URLSearchParams,AbortSignal,console};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../web/ui.js'),'utf8'),context);
+ const click=(act,extra={})=>handlers.click({target:{closest:()=>({dataset:{act,...extra}})}});
+ click('nav',{view:'settings'});click('section',{section:'notifications'});
+ assert.match(nodes.main.innerHTML,/Avisar sobre novos registros/);assert.match(nodes.main.innerHTML,/Permissões do Android/);
+ handlers.change({target:{dataset:{key:'notificationHours'},type:'select-one',value:'6'}});
+ assert.deepEqual(calls.at(-1),[true,6,'',false]);
+ handlers.change({target:{dataset:{check:'notificationsEnabled'},checked:false}});
+ assert.deepEqual(calls.at(-1),[false,6,'',false]);
+ assert.equal(JSON.parse(store['tetagov:settings']).notificationsEnabled,false);
+});

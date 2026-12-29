@@ -10,7 +10,7 @@ const cities=[
  {id:'4115804',name:'Medianeira',distance:null,enabled:true},
  {id:'4108304',name:'Foz do Iguaçu',distance:null,enabled:true}
 ];
-const defaults={home:'Oeste do Paraná', radius:100, costKm:0.50, speed:65, daysMonth:22, daysWeek:5, education:'', technical:'', degrees:'', licenses:[], credentials:'', experience:'', weights:{salary:30,distance:20,stability:25,hours:15,career:10}, targetSalary:3500,targetHours:30,contracts:['stat','clt','temp'],cities,mode:'demo',feedUrl:'https://raw.githubusercontent.com/MauricioNestor/tetagov/feed/data/{date}.json',sourceQD:true,sourceEDB:true};
+const defaults={home:'Oeste do Paraná', radius:100, costKm:0.50, speed:65, daysMonth:22, daysWeek:5, education:'', technical:'', degrees:'', licenses:[], credentials:'', experience:'', weights:{salary:30,distance:20,stability:25,hours:15,career:10}, targetSalary:3500,targetHours:30,contracts:['stat','clt','temp'],cities,mode:'demo',feedUrl:'https://raw.githubusercontent.com/MauricioNestor/tetagov/feed/data/{date}.json',sourceQD:true,sourceEDB:true,notificationsEnabled:true,notificationHours:1};
 const levels={fundamental:1,medio:2,superior:3,pos:4};
 const levelLabels={fundamental:'Fundamental completo',medio:'Ensino médio completo',tecnico:'Curso técnico',superior:'Superior completo',pos:'Pós-graduação'};
 const contractLabels={stat:'Estatutário',clt:'Emprego público CLT',temp:'Temporário'};
@@ -55,8 +55,25 @@ function eligible(o,p){
  if(r.other)unknown.push('Outros requisitos precisam de conferência');
  return {group:fail.length?2:unknown.length?1:0,reasons:[...fail,...unknown]};
 }
+function resolveCity(o,p){
+ // Infer a city only from explicitly named municipal entities, not arbitrary title words.
+ const known=p.cities.find(c=>o.cityId&&c.id===o.cityId)||p.cities.find(c=>norm(c.name)===norm(o.city));
+ if(known)return {...o,city:known.name,cityId:known.id};
+ const missing=!o.city||/^(localidade a confirmar|município não informado|paraná)$/i.test(o.city);
+ if(!missing)return o;
+ const candidates=[o.organization,o.title].filter(x=>typeof x==='string');
+ for(const raw of candidates){
+  let m=raw.match(/(?:Prefeitura(?: Municipal)?|Câmara(?: Municipal)?|Município) de\s+(.+?)\s*[-–—]\s*(?:PR|Paraná)\b/i);
+  if(!m&&raw===o.organization)m=raw.match(/^(?:Prefeitura(?: Municipal)?|Câmara(?: Municipal)?|Município) de\s+([^,;()]+)$/i);
+  if(!m)continue;
+  const name=m[1].trim();if(!name||name.length>70||/\b(concurso|processo seletivo|edital)\b/i.test(name))continue;
+  const c=p.cities.find(x=>norm(x.name)===norm(name));
+  return {...o,city:c?.name||name,cityId:c?.id||o.cityId,cityInferred:true};
+ }
+ return o;
+}
 function distanceOf(o,p){
- const c=p.cities.find(c=>c.id===o.cityId);const d=value(c?.distance);
+ const c=p.cities.find(c=>c.id===o.cityId)||p.cities.find(c=>norm(c.name)===norm(o.city));const d=value(c?.distance);
  return d??value(o.distance);
 }
 function metrics(o,p){
@@ -84,7 +101,7 @@ function ranking(o,p){
  for(const [key] of criteria){const w=value(p.weights[key])??0;weight+=w;if(s[key]!=null){known+=w;weighted+=w*s[key];}}
  return {score:known?Math.round(100*weighted/known):null,coverage:weight?Math.round(100*known/weight):0,parts:s,compat:eligible(o,p),m};
 }
-function order(items,p){return items.map(o=>({...o,rank:ranking(o,p)})).sort((a,b)=>a.rank.compat.group-b.rank.compat.group||(b.rank.score??-1)-(a.rank.score??-1)||b.rank.coverage-a.rank.coverage||String(a.title).localeCompare(String(b.title),'pt-BR')||String(a.id).localeCompare(String(b.id)));}
+function order(items,p){return items.map(o=>resolveCity(o,p)).map(o=>({...o,rank:ranking(o,p)})).sort((a,b)=>a.rank.compat.group-b.rank.compat.group||(b.rank.score??-1)-(a.rank.score??-1)||b.rank.coverage-a.rank.coverage||String(a.title).localeCompare(String(b.title),'pt-BR')||String(a.id).localeCompare(String(b.id)));}
 function safePublication(g){
  const text=(Array.isArray(g.excerpts)?g.excerpts:[]).map(e=>typeof e==='string'?e:'').join('\n\n').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
  const url=isHttps(g.url)?g.url:null; if(!url||!g.date)return null;
@@ -119,5 +136,5 @@ function demo(date,today=localDate()){
  make('carreta','Motorista carreteiro','Foz do Iguaçu','4108304',95,{salary:7200,benefits:650,hours:40,contract:'clt',requirements:{complete:true,education:'medio',cnh:'E'}})
  ];
 }
-return {criteria,cities,defaults,settings,levels,levelLabels,contractLabels,groups,value,money,localDate,shift,fmtDate,isHttps,eligible,metrics,ranking,order,safePublication,validateFeed,unique,demo};
+return {criteria,cities,defaults,settings,levels,levelLabels,contractLabels,groups,value,money,localDate,shift,fmtDate,isHttps,eligible,metrics,ranking,order,resolveCity,safePublication,validateFeed,unique,demo};
 });

@@ -18,3 +18,10 @@ test('PCI somente links de notícia PR com menção de seleção',()=>{const h='
 test('AMP respeita circulação e título',()=>{const h='<h2>EDITAL DE CONCURSO PÚBLICO</h2><p>Prefeitura de Cascavel</p><p>Circulação 29/12/2026</p><a href="/amp/materia/a">Abrir matéria</a>';assert.equal(A.ampParse(h,'2026-12-29','https://www.diariomunicipal.com.br/amp/pesquisar').length,1);assert.equal(A.ampParse(h,'2026-12-28','https://www.diariomunicipal.com.br/amp/pesquisar').length,0)});
 test('DIOE suplemento explicitamente datado',()=>{const h='<table><tr><td>29/12/2026</td><td>Suplemento de Concursos Públicos</td><td><a href="/arquivo.pdf">PDF</a></td></tr></table>';assert.equal(A.dioeParse(h,'2026-12-29','https://example.com').length,1)});
 test('feed recusa URLs inseguras, datas diversas e tipos inválidos',()=>{const a={title:'Cargo',city:'Cascavel',id:'x',date:'2026-12-29',url:'https://example.com'};assert.equal(C.validateFeed({schemaVersion:1,items:[a,{...a,id:'bad',url:'javascript:alert(1)'},{...a,id:'old',date:'2026-12-28'}]},a.date).length,1)});
+test('cidade recuperada somente de órgão municipal explicitamente identificado',()=>{
+ const unknown={city:'Localidade a confirmar',title:'Câmara de Paranaguá - PR abre concurso público'};
+ assert.equal(C.resolveCity(unknown,p).city,'Paranaguá');
+ const city=C.resolveCity({city:'Localidade a confirmar',title:'Prefeitura de Cascavel - PR abre concurso público'},p);assert.equal(city.cityId,'4104808');
+ assert.equal(C.resolveCity({city:'Localidade a confirmar',title:'Concurso em região próxima de Cascavel'},p).city,'Localidade a confirmar');
+ assert.equal(C.order([{id:'l',city:'Localidade a confirmar',title:'Prefeitura Municipal de Santa Tereza do Oeste - PR abre concurso',kind:'publication'}],p)[0].rank.m.distance,0);
+});
