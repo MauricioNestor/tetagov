@@ -115,3 +115,13 @@ A UI oculta campos ausentes por padrão; Configurações → Exibição permite 
 
 ### Distância e raio
 Os 399 municípios do Paraná têm coordenadas incorporadas à UI, provenientes de [kelvins/municipios-brasileiros](https://github.com/kelvins/municipios-brasileiros) (licença MIT incluída em `docs/municipios-brasileiros-LICENSE.txt`). A distância padrão é a distância geodésica aproximada entre o município de referência e o município da vaga, sem consulta de localização do aparelho. Distância manual tem prioridade. A referência padrão é Santa Tereza do Oeste; a configuração antiga “Oeste do Paraná” usa o município de distância manual zero. Municípios sem coordenadas reconhecidas ficam a conferir. Dentro de cada grupo de compatibilidade, dentro do raio vem primeiro, distância desconhecida em seguida, fora do raio depois, com a nota ponderada dentro de cada faixa. Configurações → Localização permite ocultar as vagas sabidamente fora do raio, desligado por padrão (salvos permanecem acessíveis). Valores de deslocamento calculados em linha reta são estimativas e não substituem rota rodoviária.
+
+## TetaGov Web (GitHub Pages)
+
+Endereço previsto: https://mauricionestor.github.io/tetagov/
+
+O site compartilha o motor e a interface do Android, com navegação lateral no desktop, busca textual por cargo/município e layout responsivo. O build `node web/pages.cjs` gera apenas `dist/pages/index.html`, sem modificar o APK. O site começa em modo real, com feed público já existente e catálogo aberto EDB; a consulta direta ao Querido Diário fica desativada por padrão no navegador para evitar duplicidade, mas está nas configurações. As fontes diretas podem ter limitações CORS; o feed do coletor continua disponível independentemente delas. Perfil e favoritos ficam no armazenamento local de cada navegador/aparelho e não são sincronizados.
+
+A primeira publicação requer ativar o GitHub Pages em Settings → Pages → Build and deployment → Source → GitHub Actions. Depois execute o workflow **Publicar TetaGov Web** em https://github.com/MauricioNestor/tetagov/actions/workflows/pages.yml. Alterações em `web/**` disparam novas publicações na branch main. Não é necessário configurar Secrets de assinatura Android para o site.
+
+Testes: `node --test tests/*.test.cjs` cobre modos real/demonstração, busca e separação do build; `node web/pages.cjs && node tests/pages-browser-check.cjs` testa layout e interações em Chromium com feed simulado (requer Playwright e Chromium).

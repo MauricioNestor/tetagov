@@ -1,0 +1,41 @@
+/* Website only: responsive workbench, same visual language as the Android app. */
+.web-app .desktop-search{padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);flex-shrink:0}
+.web-app .desktop-search[hidden]{display:none}
+.web-app .desktop-search label{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:5px}
+.web-app .desktop-search input{width:100%;padding:10px 14px;border:1px solid #cadbd5;border-radius:10px;background:#f7faf9;min-width:0;outline-offset:1px}
+.web-app .main{scrollbar-gutter:stable}
+.web-app .jobsummary:hover{background:#f9fcfa}
+.web-app .jobfooter button:hover{background:#edf5f2;border-radius:8px}
+@media(min-width:900px){
+ .web-app{font-size:16px}
+ .web-app .shell{max-width:none;display:grid;grid-template-columns:222px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);background:#f1f5f3}
+ .web-app .top{grid-row:1;grid-column:1/-1;border-radius:0;padding:18px 32px;box-shadow:0 2px 8px #173f501c}
+ .web-app .brand h1{font-size:25px}.web-app .brand p{font-size:13px}
+ .web-app .desktop-search{grid-column:2;grid-row:2;display:flex;align-items:center;gap:16px;padding:16px 32px;border-bottom:1px solid var(--line);background:#fff}
+ .web-app .desktop-search label{margin:0;font-size:13px;white-space:nowrap}
+ .web-app .desktop-search input{max-width:670px;font-size:15px;padding:11px 14px}
+ .web-app .bottom{grid-column:1;grid-row:2/4;align-self:stretch;width:100%;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;padding:24px 14px;background:#fff;border:0;border-right:1px solid var(--line);box-shadow:none;margin:0}
+ .web-app .bottom button{flex:0;display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left;padding:12px 14px;font-size:14px}
+ .web-app .bottom button span{width:24px;text-align:center;font-size:22px}
+ .web-app .bottom button:hover{background:#f0f5f3}
+ .web-app .main{grid-column:2;grid-row:3;padding:24px 32px 36px;max-width:1550px;width:100%;margin-inline:auto;overflow:auto}
+ .web-app .main[data-view="settings"]{grid-row:2/4;max-width:980px}
+ .web-app .datebar{max-width:400px;justify-self:start;width:100%}
+ .web-app .summary h2{font-size:24px}.web-app .summary p,.web-app .banner{font-size:13px}
+ .web-app .group-title{font-size:12px;margin-top:20px}
+ .web-app .job{margin:12px 0;border-radius:14px}
+ .web-app .job h3{font-size:20px;line-height:1.3}
+ .web-app .jobsummary{padding:18px}
+ .web-app .details h4{font-size:16px}.web-app .detailrow{font-size:14px}
+ .web-app .jobfooter{margin-top:auto}.web-app .jobfooter button{font-size:14px}
+ .web-app .flash{bottom:24px;left:calc(50% + 111px)}
+}
+@media(min-width:1200px){
+ .web-app .main:not([data-view="settings"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;align-content:start}
+ .web-app .main:not([data-view="settings"])> :not(.job){grid-column:1/-1}
+ .web-app .main .job{display:flex;flex-direction:column;margin:0;min-width:0}
+ .web-app .main .job:has(.details){grid-column:1/-1}
+ .web-app .main .job:has(.details) .details{max-width:960px;width:100%;align-self:center}
+ .web-app .summary,.web-app .banner,.web-app .datebar,.web-app .group-title{margin-bottom:0}
+ .web-app .group-title{margin-top:12px}.web-app .summary{margin-top:6px}
+}
