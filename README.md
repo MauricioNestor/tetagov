@@ -125,3 +125,7 @@ O site compartilha o motor e a interface do Android, com navegação lateral no 
 A primeira publicação requer ativar o GitHub Pages em Settings → Pages → Build and deployment → Source → GitHub Actions. Depois execute o workflow **Publicar TetaGov Web** em https://github.com/MauricioNestor/tetagov/actions/workflows/pages.yml. Alterações em `web/**` disparam novas publicações na branch main. Não é necessário configurar Secrets de assinatura Android para o site.
 
 Testes: `node --test tests/*.test.cjs` cobre modos real/demonstração, busca e separação do build; `node web/pages.cjs && node tests/pages-browser-check.cjs` testa layout e interações em Chromium com feed simulado (requer Playwright e Chromium).
+
+## Inscrições abertas ou futuras (v0.1.3)
+
+O filtro de inscrições fica no próprio feed (Android e web) e é persistido localmente. A configuração padrão oculta as inscrições comprovadamente encerradas e deixa os prazos ausentes como **Prazo a confirmar**. A opção **Apenas abertas ou futuras confirmadas** oculta também os casos sem informação suficiente; **Todas, inclusive encerradas** reexibe todos. Favoritos permanecem acessíveis mesmo depois do encerramento. O prazo é comparado à data atual, inclusive no feed histórico; a data final é inclusiva. Datas brasileiras completas e datas ISO são aceitas. O status genérico "em andamento" não significa que inscrições estejam abertas. Registros com datas inconsistentes ficam a conferir. As notificações do Android continuam baseadas na descoberta de publicações.

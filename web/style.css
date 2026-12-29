@@ -3,3 +3,9 @@
 
 /* Keep the app chrome inside the actual mobile viewport; only the content scrolls. */
 html,body{width:100%;max-width:100%;height:100%;overflow:hidden}.shell{height:100vh;height:100dvh;min-height:0;padding-bottom:0;display:flex;flex-direction:column;overflow:hidden}.top{position:relative;top:auto;flex-shrink:0}.main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin}.bottom{position:relative;bottom:auto;left:auto;transform:none;width:100%;flex-shrink:0;margin:0 auto}.banner{min-width:0;overflow:hidden;align-items:center;overflow-wrap:anywhere}.banner span{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word}.banner button{flex-shrink:0;white-space:nowrap}.summary>div{min-width:0}.settings-item span{min-width:0;overflow-wrap:anywhere}.source-state{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.source-state>div{min-width:0;flex:1}.source-state strong,.source-state small{display:block;overflow-wrap:anywhere}.source-state small{color:var(--muted);margin-top:3px}.source-state>.pill{white-space:nowrap;flex-shrink:0}.pill.source{background:#f0f3f2;color:#60736b}.flash{bottom:76px}.jobmain,.pay{overflow-wrap:anywhere}
+
+/* Application window filter, available on Android and the web. */
+.registration-filter{display:flex;align-items:center;gap:10px;min-width:0;margin:10px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.registration-filter label{font-size:13px;font-weight:700;white-space:nowrap}
+.registration-filter select{flex:1;min-width:0;max-width:100%;padding:8px;border:1px solid #cfdbd6;border-radius:8px;background:#f7faf9;font-size:13px}
+@media(max-width:410px){.registration-filter{align-items:stretch;flex-direction:column;gap:5px}.registration-filter select{width:100%}}

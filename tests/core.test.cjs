@@ -35,3 +35,26 @@ test('raio usa coordenadas municipais e afasta Paranaguá mesmo com salário mai
  const old=C.settings({home:'Oeste do Paraná'});assert.ok(C.order([far],old)[0].rank.m.distance>500);
  const custom=C.settings({home:'Santa Tereza do Oeste',cities:[{id:'4118204',name:'Paranaguá',distance:666}]});assert.equal(C.order([far],custom)[0].rank.m.distance,666);assert.equal(C.order([far],custom)[0].rank.m.distanceBasis,'manual');
 });
+
+test('período de inscrição é comparado à data atual, não ao andamento nem à publicação',()=>{
+ const now='2026-12-29';
+ assert.equal(C.registrationState({date:'2026-12-29',deadline:'2026-10-29',registrationStatus:'em andamento'},now).state,'closed');
+ assert.equal(C.registrationState({registrationStart:'2027-01-02',deadline:'2027-01-12'},now).state,'future');
+ assert.equal(C.registrationState({registrationStart:'2026-12-15',deadline:now},now).state,'open');
+ assert.equal(C.registrationState({deadline:'2027-01-02'},now).state,'valid');
+ assert.equal(C.registrationState({registrationStatus:'Inscrições encerradas'},now).state,'closed');
+ assert.equal(C.registrationState({registrationStatus:'Inscrições abertas'},now).state,'open');
+ assert.equal(C.registrationState({registrationStatus:'em andamento'},now).state,'unknown');
+ assert.equal(C.registrationState({registrationStart:'2027-01-02',deadline:'2026-12-20'},now).state,'unknown');
+ assert.equal(C.registrationDate('29/12/2026'),now);
+ assert.equal(C.registrationDate('até 29 de dezembro de 2026'),now);
+ assert.equal(C.registrationDate('2026-12-29T18:00:00-03:00'),now);
+ assert.equal(C.registrationDate('31/02/2026'),null);
+ assert.equal(C.registrationDate('27 de dezembro'),null);
+ assert.equal(C.registrationDate('de 1 a 20 de janeiro de 2027'),null);
+ assert.equal(C.registrationMatches({deadline:'2026-10-29'},'active',now),false);
+ assert.equal(C.registrationMatches({deadline:'2026-10-29'},'all',now),true);
+ assert.equal(C.registrationMatches({},'active',now),true);
+ assert.equal(C.registrationMatches({},'confirmed',now),false);
+ assert.equal(C.registrationMatches({deadline:now},'confirmed',now),true);
+});

@@ -75,3 +75,32 @@ test('filtro opcional de raio oculta apenas distâncias conhecidas fora do limit
  click('nav',{view:'settings'});click('section',{section:'location'});handlers.change({target:{dataset:{check:'hideOutsideRadius'},checked:true}});
  click('nav',{view:'feed'});assert.match(nodes.main.innerHTML,/Perto/);assert.match(nodes.main.innerHTML,/Local incerto/);assert.doesNotMatch(nodes.main.innerHTML,/>Longe</);assert.match(nodes.main.innerHTML,/1 fora do raio/);
 });
+
+test('filtro de inscrições é default, distingue ausentes, reexibe encerrados e preserva salvos',async()=>{
+ const nodes={},handlers={},store={'tetagov:settings':JSON.stringify({mode:'live',sourceQD:false,sourceEDB:false,feedUrl:''})};
+ const doc={getElementById:id=>nodes[id]??(nodes[id]={textContent:'',innerHTML:'',classList:{toggle(){},add(){},remove(){}}}),addEventListener:(event,cb)=>handlers[event]=cb};
+ const context={Core:C,document:doc,window:{scrollTo(){},open(){}},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},setTimeout:()=>0,clearTimeout(){},navigator:{},URLSearchParams,AbortSignal,console};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../web/ui.js'),'utf8'),context);
+ const click=(act,extra={})=>handlers.click({target:{closest:()=>({dataset:{act,...extra}})}}),date=C.localDate(),base={date,city:'Cascavel',uf:'PR',url:'https://example.com',kind:'publication'};
+ const list=[{...base,id:'z',title:'Z Expirado',deadline:C.shift(date,-60)},{...base,id:'a',title:'A Vigente',registrationStart:C.shift(date,-3),deadline:date},{...base,id:'b',title:'B Futuro',registrationStart:C.shift(date,3),deadline:C.shift(date,10)},{...base,id:'c',title:'C Incerto'}];
+ await handlers.change({target:{id:'importFeed',files:[{size:500,text:async()=>JSON.stringify({schemaVersion:1,date,items:list})}]}});
+ assert.doesNotMatch(nodes.main.innerHTML,/>Z Expirado</);assert.match(nodes.main.innerHTML,/>A Vigente</);assert.match(nodes.main.innerHTML,/>B Futuro</);assert.match(nodes.main.innerHTML,/>C Incerto</);assert.match(nodes.main.innerHTML,/1 com inscrições encerradas ocultos/);
+ assert.match(nodes.main.innerHTML,/Inscrições futuras/);assert.match(nodes.main.innerHTML,/Prazo a confirmar/);
+ const change=v=>handlers.change({target:{type:'select-one',dataset:{key:'registrationFilter'},value:v}});
+ change('confirmed');assert.doesNotMatch(nodes.main.innerHTML,/>C Incerto</);
+ change('all');assert.match(nodes.main.innerHTML,/>Z Expirado</);assert.match(nodes.main.innerHTML,/Inscrições encerradas/);
+ const index=Array.from(nodes.main.innerHTML.matchAll(/<h3>(.*?)<\/h3>/g)).findIndex(m=>m[1]==='Z Expirado');assert.ok(index>=0);
+ click('favorite',{i:String(index)});change('active');assert.doesNotMatch(nodes.main.innerHTML,/>Z Expirado</);
+ click('nav',{view:'saved'});assert.match(nodes.main.innerHTML,/>Z Expirado</);
+ assert.equal(JSON.parse(store['tetagov:settings']).registrationFilter,'active');
+});
+
+test('catálogo direto reconhece início e fim brasileiros e ignora status genérico em andamento',async()=>{
+ const nodes={},handlers={},store={'tetagov:settings':JSON.stringify({mode:'live',sourceQD:false,sourceEDB:true,feedUrl:''})},date=C.localDate(),base={publicado_em:date,uf:'PR',url:'https://example.com/edital',status:'Em andamento'};
+ const doc={getElementById:id=>nodes[id]??(nodes[id]={textContent:'',innerHTML:'',classList:{toggle(){},add(){},remove(){}}}),addEventListener:(event,cb)=>handlers[event]=cb};
+ const br=s=>s.split('-').reverse().join('/');
+ const payload=[{...base,id:'1',nome:'Cascavel expirado',inscricoes:{fim:br(C.shift(date,-60))}},{...base,id:'2',nome:'Cascavel futuro',inscricoes:{inicio:br(C.shift(date,2)),fim:br(C.shift(date,10))}}];
+ const context={Core:C,document:doc,window:{scrollTo(){},open(){}},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},setTimeout:()=>0,clearTimeout(){},navigator:{},URLSearchParams,AbortSignal,console,fetch:async()=>({ok:true,json:async()=>payload})};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../web/ui.js'),'utf8'),context);await new Promise(setImmediate);
+ assert.doesNotMatch(nodes.main.innerHTML,/Cascavel expirado/);assert.match(nodes.main.innerHTML,/Cascavel futuro/);assert.match(nodes.main.innerHTML,/Inscrições futuras/);
+});
