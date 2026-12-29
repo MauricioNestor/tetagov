@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-29",
+  "generatedAt": "2026-12-29T12:14:23.059Z",
+  "sources": [
+    {
+      "name": "Querido Diário",
+      "status": "partial",
+      "count": 0
+    },
+    {
+      "name": "Editais do Brasil",
+      "status": "disabled",
+      "note": "Catálogo consultado diretamente no aplicativo; não republicado."
+    },
+    {
+      "name": "QAPI",
+      "status": "disabled",
+      "note": "API opcional para coleta local; não republicada."
+    },
+    {
+      "name": "PCI Concursos",
+      "status": "ok",
+      "count": 24
+    },
+    {
+      "name": "Diário Municipal AMP",
+      "status": "ok",
+      "count": 10
+    },
+    {
+      "name": "DIOE Paraná",
+      "status": "manual",
+      "count": 0
+    },
+    {
+      "name": "Dados.gov.br",
+      "status": "error"
+    },
+    {
+      "name": "Prefeituras municipais",
+      "status": "manual",
+      "count": 0
+    }
+  ],
+  "items": [
+    {
+      "id": "PCI Concursos:f00f13868d015f91c8a3be5e",
+      "kind": "publication",
+      "title": "Câmara de Paranaguá - PR abre concurso público com 20 vagas efetivas",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/camara-de-paranagua-pr-abre-concurso-publico-com-20-vagas-efetivas",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:b5ffe2f493e70229abea7efe",
+      "kind": "publication",
+      "title": "CIMVAP - PR abre processo seletivo com salários de até R$ 5.340,48 e inscrições gratuitas",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/cimvap-pr-abre-processo-seletivo-com-salarios-de-ate-5340-e-inscricoes-gratuitas",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:4b9955a47d4195f283d80801",
+      "kind": "publication",
+      "title": "CRO-PR abre concurso público com 12 vagas e salários de até R$ 14.318,45",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/cro-pr-abre-concurso-publico-com-12-vagas-e-salarios-de-ate-14318",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:0856167d719a52d4f3f7fddb",
+      "kind": "publication",
+      "title": "HUTec - PR abre processo seletivo para cadastro de reserva em Londrina",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/hutec-pr-abre-processo-seletivo-para-cadastro-de-reserva-em-londrina",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:95b2a795f552c4ac2db27d70",
+      "kind": "publication",
+      "title": "IFPR - PR abre processo seletivo para professor substituto de Engenharia de Pesca e áreas afins",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/ifpr-pr-abre-processo-seletivo-para-professor-substituto-de-engenharia-de-pesca-e-areas-afins",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:4d03815163d1076ce024ba1f",
+      "kind": "publication",
+      "title": "IFPR - PR abre processo seletivo para professor substituto de Enfermagem em Palmas",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/ifpr-pr-abre-processo-seletivo-para-professor-substituto-de-enfermagem-em-palmas",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:73f5ea9e91a2cbda0dd30b98",
+      "kind": "publication",
+      "title": "Prefeitura de Andirá - PR abre processo seletivo para Engenheiro Civil com salário de R$ 7.113,87",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-andira-pr-abre-processo-seletivo-para-engenheiro-civil-com-salario-de-7113",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:917d48531554958c3a847721",
+      "kind": "publication",
+      "title": "Prefeitura de Bom Jesus do Sul - PR abre processo seletivo para profissional de apoio escolar",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-bom-jesus-do-sul-pr-abre-processo-seletivo-para-profissional-de-apoio-escolar",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:ccd445f04a896c8d575b5358",
+      "kind": "publication",
+      "title": "Prefeitura de Cândido de Abreu - PR abre processo seletivo com salários de até R$ 5 mil",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-candido-de-abreu-pr-abre-processo-seletivo-com-salarios-de-ate-5-mil",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:ea4d852b79f5e2086ab2e782",
+      "kind": "publication",
+      "title": "Prefeitura de Cascavel - PR abre concurso público com salários de até R$ 27,6 mil",
+      "city": "Cascavel",
+      "cityId": "4104808",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-cascavel-pr-abre-concurso-publico-com-salarios-de-ate-27-6-mil",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:4e2314ec18a161716952f9fd",
+      "kind": "publication",
+      "title": "Prefeitura de Dois Vizinhos - PR abre processo seletivo para o cargo de mãe social",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-dois-vizinhos-pr-abre-processo-seletivo-para-o-cargo-de-mae-social",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:59efaaed97ae1835b3ea5f69",
+      "kind": "publication",
+      "title": "Prefeitura de Itaguajé - PR abre concurso público com 10 vagas e cadastro reserva",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-itaguaje-pr-abre-concurso-publico-com-10-vagas-e-cadastro-reserva",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:ee84c37d500a9277f017a812",
+      "kind": "publication",
+      "title": "Prefeitura de Jesuítas - PR abre concurso público com 34 vagas e salários de até R$ 15.574,22",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-jesuitas-pr-abre-concurso-publico-com-34-vagas-e-salarios-de-ate-15574",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:ef3ecef8e556bf6e03f95a11",
+      "kind": "publication",
+      "title": "Prefeitura de Manfrinópolis - PR abre processo seletivo para professores com salários de R$ 2.565,32",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-manfrinopolis-pr-abre-processo-seletivo-para-professores-com-salarios-de-2565",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:fd2df3d483c9640704dfaf93",
+      "kind": "publication",
+      "title": "Prefeitura de Paiçandu - PR abre concurso público com salários de até R$ 7.643,58",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-paicandu-pr-abre-concurso-publico-com-salarios-de-ate-7643",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:3ad83c605f0cd0284ab99afe",
+      "kind": "publication",
+      "title": "Prefeitura de Peabiru - PR reabre inscrições do processo seletivo para professor reaberto",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-peabiru-pr-reabre-inscricoes-do-processo-seletivo-para-professor",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:c915f4130a20a68a7de438da",
+      "kind": "publication",
+      "title": "Prefeitura de São João do Triunfo - PR abre processo seletivo para saúde com salários de até R$ 5.794,18",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-sao-joao-do-triunfo-pr-abre-processo-seletivo-para-saude-com-salarios-de-ate-5794",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:086a4b1ece56a9b5777e1bab",
+      "kind": "publication",
+      "title": "Prefeitura de São Jorge do Ivaí - PR abre concurso público com salários de até R$ 10.314,75",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-sao-jorge-do-ivai-pr-abre-concurso-publico-com-salarios-de-ate-10314",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:f0b21847e35c10aeedd93de3",
+      "kind": "publication",
+      "title": "Prefeitura de Sengés - PR abre concurso público para Guarda Civil Municipal com salários de R$ 5.097,76 reaberto",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-senges-pr-abre-concurso-publico-para-guarda-civil-municipal-com-salarios-de-5097",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:69769ff06ad208b78a918faf",
+      "kind": "publication",
+      "title": "SAAEK de Kaloré - PR abre concurso público para diversos cargos",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/saaek-de-kalore-pr-abre-concurso-publico-para-diversos-cargos",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:d37c854f7686fa8e99ece491",
+      "kind": "publication",
+      "title": "Prefeitura de Itaipulândia - PR abre processo seletivo para professores com salários de até R$ 5.143,45",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-itaipulandia-pr-abre-processo-seletivo-para-professores-com-salarios-de-ate-5143",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:5b9e1f053a7b149a1748fbe9",
+      "kind": "publication",
+      "title": "UEM - PR abre concurso público com 60 vagas em diferentes áreas profissionais",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/uem-pr-abre-concurso-publico-com-60-vagas-em-diferentes-areas-profissionais",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:5b16b93653877361c99f4134",
+      "kind": "publication",
+      "title": "UNILA - PR abre concurso público unificado para professores do magistério superior",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/unila-pr-abre-concurso-publico-unificado-para-professores-do-magisterio-superior",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:5e7c5910739c812b78887b09",
+      "kind": "publication",
+      "title": "UTFPR - PR abre processo seletivo para professores substitutos de engenharia e matemática",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-abre-processo-seletivo-para-professores-substitutos-de-engenharia-e-matematica",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:f488dfceb2adb162dcca5000",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/7B8A5658",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:e2b7d56abfab397fef8d1f11",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/5F5A36B2",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:1dd32bc93903115bd8c859af",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/B77EF3C8",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:6cc1af9fd454290ef39d2bfc",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/BC44FF3C",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:b4d2e97cfb3b0139ff4e436e",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/57AA3658",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:d3ddae754ac4455870aaa5e2",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/108C2ACF",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:d6d176568a423016fa9df19d",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/43C55438",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:fbc727cd66ce0cda54ba16a0",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/652E53EC",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:7c8c6664b9503cda3a765d3e",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/9137878A",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:208ea4ee93616ff68009349e",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/A7D693BE",
+      "requirements": {
+        "complete": false
+      }
+    }
+  ]
+}
