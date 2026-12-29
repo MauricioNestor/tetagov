@@ -1,5 +1,26 @@
 plugins { id 'com.android.application' }
+// Release signing is supplied by the environment only; never commit a key or password.
+def releaseStore = System.getenv('TETAGOV_KEYSTORE_PATH')
+def releasePassword = System.getenv('TETAGOV_KEYSTORE_PASSWORD')
+def releaseSigningReady = releaseStore && releasePassword && file(releaseStore).isFile()
+
 android {
+    signingConfigs {
+        release {
+            if (releaseSigningReady) {
+                storeFile file(releaseStore)
+                storeType 'PKCS12'
+                storePassword releasePassword
+                keyAlias 'tetagov'
+                keyPassword releasePassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+        }
+    }
     namespace 'br.com.tetagov'
     compileSdk 35
     defaultConfig {
@@ -12,5 +33,13 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    if (!releaseSigningReady && graph.allTasks.any {
+        it.project == project && it.name in ['assembleRelease', 'bundleRelease', 'packageRelease', 'signReleaseBundle']
+    }) {
+        throw new GradleException('Release requires TETAGOV_KEYSTORE_PATH and TETAGOV_KEYSTORE_PASSWORD.')
     }
 }

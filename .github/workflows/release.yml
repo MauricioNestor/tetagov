@@ -1,0 +1,102 @@
+name: Publicar APK release
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+concurrency:
+  group: tetagov-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - name: Verificar SDK e versão
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+          printf 'sdk.dir=%s\n' "$ANDROID_HOME" > local.properties
+          version=$(sed -nE "s/^[[:space:]]*versionName[[:space:]]+'([^']+)'.*/\1/p" app/build.gradle)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "::error::A tag precisa coincidir com versionName em app/build.gradle."
+            exit 1
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+          printf 'apk=TetaGov-%s.apk\n' "$tag" >> "$GITHUB_OUTPUT"
+      - name: Testar motor e gerar interface
+        run: |
+          node --test tests/*.test.cjs
+          node web/build.cjs
+      - name: Compilar e verificar APK assinada
+        shell: bash
+        env:
+          TETAGOV_KEYSTORE_BASE64: ${{ secrets.TETAGOV_KEYSTORE_BASE64 }}
+          TETAGOV_KEYSTORE_PASSWORD: ${{ secrets.TETAGOV_KEYSTORE_PASSWORD }}
+          APK_NAME: ${{ steps.version.outputs.apk }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TETAGOV_KEYSTORE_BASE64" || -z "$TETAGOV_KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Configure TETAGOV_KEYSTORE_BASE64 e TETAGOV_KEYSTORE_PASSWORD nos Secrets do repositório."
+            exit 1
+          fi
+          umask 077
+          keydir=$(mktemp -d "$RUNNER_TEMP/tetagov-signing.XXXXXX")
+          trap 'rm -rf -- "$keydir"' EXIT
+          export TETAGOV_KEYSTORE_PATH="$keydir/tetagov.p12"
+          printf '%s' "$TETAGOV_KEYSTORE_BASE64" | base64 --decode > "$TETAGOV_KEYSTORE_PATH"
+          unset TETAGOV_KEYSTORE_BASE64
+          gradle --no-daemon --no-build-cache :app:assembleRelease
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/$APK_NAME"
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -n 1)
+          test -n "$signer"
+          "$signer" verify --verbose --print-certs "dist/$APK_NAME"
+          (cd dist && sha256sum "$APK_NAME" > "$APK_NAME.sha256")
+      - name: Publicar no GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          APK_NAME: ${{ steps.version.outputs.apk }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release já existe. Aumente versionCode e versionName antes da próxima publicação."
+            exit 1
+          fi
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            existing=$(git ls-remote --tags origin "refs/tags/$TAG")
+            if [[ -n "$existing" ]]; then
+              echo "::error::Tag já existe. Execute o workflow na tag correta ou publique uma nova versão."
+              exit 1
+            fi
+            gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" \
+              --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "TetaGov $TAG" --generate-notes
+          else
+            gh release create "$TAG" "dist/$APK_NAME" "dist/$APK_NAME.sha256" \
+              --repo "$GITHUB_REPOSITORY" --verify-tag --title "TetaGov $TAG" --generate-notes
+          fi

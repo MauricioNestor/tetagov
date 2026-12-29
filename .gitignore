@@ -5,3 +5,8 @@ collector/out/
 .env
 *.jks
 *.apk
+
+*.p12
+*.pfx
+*.keystore
+dist/

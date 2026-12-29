@@ -13,7 +13,7 @@ Requisitos: Android Studio com Android SDK 35, JDK 17, Gradle 8.9; Node.js 20+ a
 3. Saída: `app/build/outputs/apk/debug/app-debug.apk`.
 
 Alternativa: importe a pasta como repositório privado GitHub com branch main. A action **Gerar APK** pode ser disparada manualmente; o artefato TetaGov-APK contém a APK debug.
-Não há assinatura release nem publicação em loja neste MVP.
+A variante de produção é distribuída por GitHub Releases; não há publicação em loja. Veja a configuração de assinatura abaixo.
 
 A interface é HTML/CSS/JS local em uma Activity Java. A ponte Android executa HTTPS sem depender de CORS, abre fontes no navegador e compartilha textos pelo seletor do Android. A APK não usa bibliotecas de UI externas. O perfil permanece no armazenamento local.
 
@@ -62,7 +62,7 @@ A compilação Android, o layout em navegador real e as integrações em rede n�
 - Validar cada integração com requisições reais e chaves autorizadas; registrar falhas, ajustar seletores HTML.
 - Extrair tabelas de cargos, requisitos e salários dos editais, com página de evidência; tratar retificações e planos de carreira.
 - Distâncias por rota; notificações de retificações e prazos.
-- Assinatura de APK release e hospedagem privada do feed, se desejado.
+- Hospedagem privada do feed, se desejado.
 
 ## Backend público deste repositório
 Em `MauricioNestor/tetagov`, o workflow Atualizar feed público roda em push, a cada seis horas e por execução manual. Ele prepara e atualiza a branch `feed`, disponibilizando o JSON em:
@@ -74,3 +74,31 @@ A configuração dos requisitos deve ser preenchida pelo usuário na primeira ut
 
 ## Notificações (v0.1.1)
 A Activity solicita a permissão do Android 13+ e registra um JobScheduler persistente de rede, configurável em Configurações → Notificações (padrão: 1 hora). O job lê o feed público da data corrente. A primeira leitura estabelece a referência; somente IDs novos são contados. Não há notificação para cada atualização manual. Os horários são aproximados e dependem das restrições de bateria e rede do Android. O alerta identifica registros de concurso, que ainda precisam ser conferidos. O histórico e a configuração permanecem na instalação local. A interface exibe falhas de fontes em formato curto e permanece navegável durante a coleta.
+
+## Assinatura permanente e distribuição
+
+A APK de produção é publicada em https://github.com/MauricioNestor/tetagov/releases/latest pelo workflow **Publicar APK release**. A primeira execução exige duas configurações secretas. A APK de debug continua disponível separadamente, sem acesso às credenciais de produção.
+
+### Configuração única (Windows PowerShell)
+
+Fora da pasta do repositório, em um diretório privado, com JDK instalado:
+
+```powershell
+keytool -genkeypair -v -keystore tetagov.p12 -storetype PKCS12 -alias tetagov -keyalg RSA -keysize 3072 -validity 36500
+[Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path '.\tetagov.p12').Path)) | Set-Clipboard
+```
+
+Escolha uma senha forte e guarde-a em um gerenciador de senhas. O PKCS12 usa a mesma senha para a chave e o arquivo. Em https://github.com/MauricioNestor/tetagov/settings/secrets/actions crie dois **Repository secrets**:
+
+- `TETAGOV_KEYSTORE_BASE64`: cole o conteúdo da área de transferência.
+- `TETAGOV_KEYSTORE_PASSWORD`: senha escolhida acima.
+
+Limpe a área de transferência (inclusive o histórico, se estiver ativado) e mantenha um backup privado e durável do arquivo e da senha. Nunca envie a chave ou a senha por chat, nem coloque no Git. Não gere uma chave nova a cada versão: perder a chave impede atualizar instalações existentes com a mesma identidade.
+
+### Publicar
+
+Abra https://github.com/MauricioNestor/tetagov/actions/workflows/release.yml e clique **Run workflow** na branch main. Para versões futuras, incremente `versionCode` e `versionName` em `app/build.gradle` e publique a tag correspondente (ex.: `v0.1.2`), ou execute o workflow manualmente em main. Cada versão é publicada uma vez. A assinatura é verificada com apksigner antes da publicação; o SHA-256 também é publicado. A chave temporária é removida ao fim da compilação e não é um artefato nem entra no cache Gradle. Proteja o acesso de escrita ao repositório e revise alterações dos workflows.
+
+A primeira instalação de release exige desinstalar a APK debug antiga se a assinatura for diferente (isso apaga as configurações locais). Depois, APKs de release assinadas com a mesma chave e com versionCode crescente podem ser instaladas por cima. Assinatura própria não garante que Play Protect deixe de mostrar avisos. Não é necessário publicar na Play Store.
+
+A compilação release ainda não está validada até a primeira execução com os Secrets configurados.
