@@ -1,0 +1,15 @@
+{
+  "uf": "PR",
+  "municipalIds": ["4124020","4104808","4105300","4113452","4115804","4108304"],
+  "queridoDiario": true,
+  "editaisDoBrasil": true,
+  "qapi": true,
+  "pci": true,
+  "dadosGov": true,
+  "maxPaidPages": 1,
+  "portals": [
+    {"name":"DIOE Paraná","url":"https://www.documentos.dioe.pr.gov.br/dioe/localizar.do","mode":"manual"},
+    {"name":"Diário Municipal AMP","url":"https://www.diariomunicipal.com.br/amp/","mode":"manual"},
+    {"name":"Prefeituras municipais","url":"https://www.diariomunicipal.com.br/amp/","mode":"manual"}
+  ]
+}

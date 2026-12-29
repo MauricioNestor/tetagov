@@ -1,0 +1,6 @@
+# Feed schema 1
+Objeto JSON com `schemaVersion: 1`, `date` no formato YYYY-MM-DD e `items` (array).
+Cada item tem, no mínimo, `id` (estável), `title`, `city`, `date` (igual à data do feed), `url` HTTPS, e opcionalmente `kind`: cargo ou publication (registro ainda sem estrutura de cargo).
+Campos opcionais: cityId (IBGE), uf, source, organization, number, officialUrl, organizer, salary, benefits, deductions, fee, hours, daysWeek, distance, vacancies, deadline e exam (ISO), contract (stat, clt, temp), career (texto), careerScore (0–100, apenas quando avaliação justificada), duties, page, excerpt; salaryText etc. para valores não numéricos. Não inferir informação ausente. Para datas observadas e não oficiais use dateBasis: observed.
+requirements: complete (boolean), education (fundamental, medio, tecnico, superior ou pos), degrees (array de strings), exclusiveDegree (boolean), technical, credentials, experience (arrays de strings), cnh (A/B/C/D/E), other (texto). Complete só pode ser true se os requisitos foram conferidos integralmente. Para concurso agregado, use kind: publication e complete: false.
+sources: array com cada fonte e status (ok, partial, error, disabled, manual ou catalog); pode conter note, count e catalog (metadados de bases).

@@ -1,0 +1,62 @@
+name: Atualizar feed público
+on:
+  push:
+    branches: [main]
+    paths: ['collector/**','web/core.js','.github/workflows/collect.yml']
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Data ISO (vazio = hoje)
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: tetagov-public-feed
+  cancel-in-progress: false
+jobs:
+  collector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preparar branch do feed
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/tetagov-feed"
+          if git ls-remote --exit-code --heads origin feed >/dev/null; then
+            git fetch origin refs/heads/feed:refs/remotes/origin/feed
+            git worktree add --detach "$DIR" origin/feed
+          else
+            git worktree add --detach "$DIR" HEAD
+            git -C "$DIR" switch --orphan feed
+          fi
+          mkdir -p "$DIR/data" collector/out
+          if [ -f "$DIR/state.json" ]; then cp "$DIR/state.json" collector/out/state.json; fi
+          if [ -d "$DIR/data" ]; then mkdir -p collector/out/data; cp -a "$DIR/data/." collector/out/data/; fi
+      - name: Consultar fontes públicas
+        env:
+          TETAGOV_PUBLIC: '1'
+          INPUT_DATE: ${{ inputs.date }}
+        run: node collector/collect.cjs "$INPUT_DATE"
+      - name: Publicar JSON
+        shell: bash
+        run: |
+          set -euo pipefail
+          DIR="$RUNNER_TEMP/tetagov-feed"
+          for f in collector/out/data/*.json; do
+            node collector/public-feed.cjs "$f" "$DIR/data/$(basename "$f")"
+          done
+          cp collector/out/state.json "$DIR/state.json"
+          printf '%s\n' '# Feed público do TetaGov' 'Gerado pelo GitHub Actions. Links de publicações, não editais verificados.' > "$DIR/README.md"
+          git -C "$DIR" config user.name 'github-actions[bot]'
+          git -C "$DIR" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$DIR" add .
+          if git -C "$DIR" diff --cached --quiet; then exit 0; fi
+          git -C "$DIR" commit -m "Atualizar feed de concursos"
+          git -C "$DIR" push origin HEAD:refs/heads/feed
