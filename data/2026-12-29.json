@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-29",
-  "generatedAt": "2026-12-29T12:14:23.059Z",
+  "generatedAt": "2026-12-29T12:35:00.502Z",
   "sources": [
     {
       "name": "Querido Diário",
@@ -517,6 +517,20 @@
       "dateBasis": "publication",
       "source": "Diário Municipal AMP",
       "url": "https://www.diariomunicipal.com.br/amp/materia/A7D693BE",
+      "requirements": {
+        "complete": false
+      }
+    },
+    {
+      "id": "PCI Concursos:3143b507e6778c19f8602159",
+      "kind": "publication",
+      "title": "CRO-PR prorroga inscrições de concurso público com 12 vagas e salários de até R$ 14.318,45 prorrogado",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-29",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/cro-pr-prorroga-inscricoes-de-concurso-publico-com-12-vagas-e-salarios-de-ate-14318",
       "requirements": {
         "complete": false
       }
