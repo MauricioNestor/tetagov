@@ -43,7 +43,7 @@ public final class NotificationJobService extends JobService {
                     for (int j=0; j<rows.length(); j++) {
                         JSONObject row = rows.optJSONObject(j);
                         if (row != null && date.equals(row.optString("date"))) {
-                            String id = row.optString("id", "");
+                            String id = row.optString("parentId", row.optString("id", ""));
                             if (!id.isEmpty()) ids.add(id);
                         }
                     }

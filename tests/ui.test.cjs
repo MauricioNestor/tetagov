@@ -50,3 +50,28 @@ test('preferências de notificação são persistidas e entregues à ponte Andro
  assert.deepEqual(calls.at(-1),[false,6,'',false]);
  assert.equal(JSON.parse(store['tetagov:settings']).notificationsEnabled,false);
 });
+
+test('exibição oculta ausentes mas não zero; configuração pode reexibir campos',async()=>{
+ const nodes={},handlers={},store={'tetagov:settings':JSON.stringify({mode:'live',sourceQD:false,sourceEDB:false,feedUrl:''})};
+ const doc={getElementById:id=>nodes[id]??(nodes[id]={textContent:'',innerHTML:'',classList:{toggle(){},add(){},remove(){}}}),addEventListener:(event,cb)=>handlers[event]=cb};
+ const context={Core:C,document:doc,window:{scrollTo(){},open(){}},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},setTimeout:()=>0,clearTimeout(){},navigator:{},URLSearchParams,AbortSignal,console};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../web/ui.js'),'utf8'),context);
+ const click=(act,extra={})=>handlers.click({target:{closest:()=>({dataset:{act,...extra}})}}),date=C.localDate();
+ await handlers.change({target:{id:'importFeed',files:[{size:500,text:async()=>JSON.stringify({schemaVersion:1,date,items:[{id:'t',date,title:'Concurso teste',city:'Cascavel',url:'https://example.com',fee:0,vacancies:0,kind:'cargo'}]})}]}});
+ click('expand',{i:'0'});assert.match(nodes.main.innerHTML,/Gratuita \(R\$ 0,00\)/);assert.match(nodes.main.innerHTML,/0 vaga\(s\)/);assert.doesNotMatch(nodes.main.innerHTML,/<dt>Benefícios<\/dt>|Salário não informado|<dt>Escolaridade<\/dt>/);
+ click('nav',{view:'settings'});click('section',{section:'display'});assert.match(nodes.main.innerHTML,/Ocultar informações não extraídas/);handlers.change({target:{dataset:{check:'hideUnknown'},checked:false}});assert.equal(JSON.parse(store['tetagov:settings']).hideUnknown,false);
+ click('nav',{view:'feed'});assert.match(nodes.main.innerHTML,/<dt>Benefícios<\/dt>|Salário não informado/);
+});
+
+test('filtro opcional de raio oculta apenas distâncias conhecidas fora do limite',async()=>{
+ const nodes={},handlers={},store={'tetagov:settings':JSON.stringify({mode:'live',sourceQD:false,sourceEDB:false,feedUrl:'',radius:100})};
+ const doc={getElementById:id=>nodes[id]??(nodes[id]={textContent:'',innerHTML:'',classList:{toggle(){},add(){},remove(){}}}),addEventListener:(event,cb)=>handlers[event]=cb};
+ const context={Core:C,document:doc,window:{scrollTo(){},open(){}},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},setTimeout:()=>0,clearTimeout(){},navigator:{},URLSearchParams,AbortSignal,console};
+ vm.createContext(context);vm.runInContext(fs.readFileSync(require.resolve('../web/ui.js'),'utf8'),context);
+ const click=(act,extra={})=>handlers.click({target:{closest:()=>({dataset:{act,...extra}})}}),date=C.localDate(),base={date,uf:'PR',url:'https://example.com',kind:'publication'};
+ const items=[{...base,id:'far',city:'Paranaguá',title:'Longe'},{...base,id:'near',city:'Cascavel',title:'Perto'},{...base,id:'unknown',city:'Localidade a confirmar',title:'Local incerto'}];
+ await handlers.change({target:{id:'importFeed',files:[{size:500,text:async()=>JSON.stringify({schemaVersion:1,date,items})}]}});
+ assert.ok(nodes.main.innerHTML.indexOf('Perto')<nodes.main.innerHTML.indexOf('Longe'));assert.match(nodes.main.innerHTML,/em linha reta/);
+ click('nav',{view:'settings'});click('section',{section:'location'});handlers.change({target:{dataset:{check:'hideOutsideRadius'},checked:true}});
+ click('nav',{view:'feed'});assert.match(nodes.main.innerHTML,/Perto/);assert.match(nodes.main.innerHTML,/Local incerto/);assert.doesNotMatch(nodes.main.innerHTML,/>Longe</);assert.match(nodes.main.innerHTML,/1 fora do raio/);
+});

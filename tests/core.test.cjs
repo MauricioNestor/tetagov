@@ -25,3 +25,13 @@ test('cidade recuperada somente de órgão municipal explicitamente identificado
  assert.equal(C.resolveCity({city:'Localidade a confirmar',title:'Concurso em região próxima de Cascavel'},p).city,'Localidade a confirmar');
  assert.equal(C.order([{id:'l',city:'Localidade a confirmar',title:'Prefeitura Municipal de Santa Tereza do Oeste - PR abre concurso',kind:'publication'}],p)[0].rank.m.distance,0);
 });
+
+test('raio usa coordenadas municipais e afasta Paranaguá mesmo com salário maior',()=>{
+ const p=C.settings({home:'Santa Tereza do Oeste',radius:100,education:'medio'});
+ const near={id:'near',title:'Prefeitura de Cascavel - PR abre concurso',city:'Localidade a confirmar',uf:'PR',kind:'publication',salary:1500};
+ const far={id:'far',title:'Câmara de Paranaguá - PR abre concurso público',city:'Localidade a confirmar',uf:'PR',kind:'publication',salary:30000};
+ const unknown={id:'unknown',title:'Publicação sem localidade',city:'Localidade a confirmar',uf:'PR',kind:'publication'};
+ const ordered=C.order([far,unknown,near],p);assert.deepEqual(ordered.map(x=>x.id),['near','unknown','far']);assert.equal(ordered[0].rank.m.distanceBasis,'straight');assert.ok(ordered[0].rank.m.distance<50);assert.ok(ordered[2].rank.m.distance>500);
+ const old=C.settings({home:'Oeste do Paraná'});assert.ok(C.order([far],old)[0].rank.m.distance>500);
+ const custom=C.settings({home:'Santa Tereza do Oeste',cities:[{id:'4118204',name:'Paranaguá',distance:666}]});assert.equal(C.order([far],custom)[0].rank.m.distance,666);assert.equal(C.order([far],custom)[0].rank.m.distanceBasis,'manual');
+});

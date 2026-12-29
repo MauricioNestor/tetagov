@@ -1,4 +1,4 @@
-# TetaGov · v0.1.1
+# TetaGov · v0.1.2
 
 Radar pessoal de concursos públicos, processos seletivos e publicações relacionadas. O app prioriza oportunidades pelas preferências do usuário, sem remover cargos incompatíveis.
 
@@ -45,7 +45,7 @@ O workflow **Atualizar feed público** roda a cada seis horas, por push ou manua
 O coletor gera `collector/out/data/YYYY-MM-DD.json` e `state.json`. O segundo guarda histórico de detecção local. O primeiro pode ser importado no app em Configurações → Fontes de dados ou hospedado por conta própria em HTTPS (idealmente privado conforme os termos das fontes). Informe a URL com `{date}` substituível, como https://seu-servidor.example/data/{date}.json. No navegador, o host precisa permitir CORS. Em caso de falha, o app preserva o cache e informa consulta parcial.
 
 ## Relevância
-1. Compatíveis; 2. indeterminados; 3. incompatíveis. Cada grupo é ordenado pela nota ponderada. Distâncias são informadas manualmente; não se assume distância de estrada.
+1. Compatíveis; 2. indeterminados; 3. incompatíveis. Cada grupo é ordenado pela nota ponderada. Distâncias manuais têm prioridade; o Paraná tem cálculo automático em linha reta entre municípios, sem presumir rota de estrada.
 Pesos iniciais: remuneração 30, localização 20, estabilidade 25, jornada 15, carreira 10. Os pesos são relativos e normalizados. Informação ausente não vira 0; a cobertura da nota é mostrada à parte. Requisitos ambíguos ficam indeterminados. O valor por hora inclui opcionalmente o tempo de deslocamento. Descontos e benefícios desconhecidos não são inventados; a estimativa informa quando usa o bruto.
 
 Para registros de catálogo sem data oficial, a data mostrada é a primeira detecção (não a publicação). O coletor guarda uma revisão quando o conteúdo de um registro sem data muda. Deduplicação exata por ID; cruzamento semântico entre fontes e extração completa de cargos de PDFs não estão implementados. Cargos individuais só aparecem quando a fonte estruturada os fornece no esquema documentado.
@@ -97,8 +97,21 @@ Limpe a área de transferência (inclusive o histórico, se estiver ativado) e m
 
 ### Publicar
 
-Abra https://github.com/MauricioNestor/tetagov/actions/workflows/release.yml e clique **Run workflow** na branch main. Para versões futuras, incremente `versionCode` e `versionName` em `app/build.gradle` e publique a tag correspondente (ex.: `v0.1.2`), ou execute o workflow manualmente em main. Cada versão é publicada uma vez. A assinatura é verificada com apksigner antes da publicação; o SHA-256 também é publicado. A chave temporária é removida ao fim da compilação e não é um artefato nem entra no cache Gradle. Proteja o acesso de escrita ao repositório e revise alterações dos workflows.
+Abra https://github.com/MauricioNestor/tetagov/actions/workflows/release.yml e clique **Run workflow** na branch main. Para versões futuras, incremente `versionCode` e `versionName` em `app/build.gradle` e faça push de `app/build.gradle` em main (publicação automática), publique a tag correspondente ou execute o workflow manualmente em main. Não republique uma versão existente. Cada versão é publicada uma vez. A assinatura é verificada com apksigner antes da publicação; o SHA-256 também é publicado. A chave temporária é removida ao fim da compilação e não é um artefato nem entra no cache Gradle. Proteja o acesso de escrita ao repositório e revise alterações dos workflows.
 
 A primeira instalação de release exige desinstalar a APK debug antiga se a assinatura for diferente (isso apaga as configurações locais). Depois, APKs de release assinadas com a mesma chave e com versionCode crescente podem ser instaladas por cima. Assinatura própria não garante que Play Protect deixe de mostrar avisos. Não é necessário publicar na Play Store.
 
 A compilação release ainda não está validada até a primeira execução com os Secrets configurados.
+
+
+## Enriquecimento de editais (v0.1.2)
+
+O coletor consulta publicações individuais com prioridade para PCI Concursos, seguido das matérias AMP e portais configurados com acesso permitido. Extrai dados do título e do corpo HTML; identifica listas explícitas de cargos e tabelas com colunas reconhecíveis. Para um único edital PDF de abertura acessível, roda Poppler (`pdftotext -layout`) e tenta identificar tabelas de cargos. A faixa salarial global permanece texto do concurso, nunca é copiada como salário individual. Campos explícitos, inclusive taxa gratuita e zero vagas, permanecem distintos dos ausentes. Cada fato extraído tem URL, método e, quando aplicável, número da página PDF no campo `evidence`; os requisitos continuam incompletos até conferência humana. O registro original permanece disponível; os cargos têm IDs estáveis vinculados ao concurso, e a notificação conta o ID original.
+
+O feed público inclui fatos estruturados e referências, mas não republica texto integral, PDFs ou catálogos de APIs comerciais. O coletor local também tenta enriquecer links oficiais acessíveis de outras fontes quando configuradas. Gazetas e suplementos com vários atos (Querido Diário e DIOE) não são interpretados como um edital único. A extração respeita limites de tamanho, tempo, hosts permitidos e regras de acesso; não contorna login, CAPTCHA ou verificação de segurança. PDFs escaneados (sem texto), tabelas complexas/multilinhas, retificações e anexos ambíguos exigem conferência. Nenhum OCR ou IA paga é usado. Os 35 primeiros números de página são processados por PDF; documentos textuais de tamanho superior ao limite não são processados. A coleta tem limite padrão de 45 publicações por execução, com dois workers e orçamento aproximado de quatro minutos para iniciar novas consultas. Defina `TETAGOV_ENRICH_LIMIT` de 1 a 60 no coletor local para ajustar o limite.
+
+A UI oculta campos ausentes por padrão; Configurações → Exibição permite reexibi-los, sem afetar cálculo de relevância nem eliminar oportunidades. O feed continua no esquema 1 e a versão anterior pode ler os fatos novos; o filtro e a deduplicação de notificações requerem v0.1.2. Os testes incluem título/notícia, tabela HTML, PDF real gerado em teste, acesso bloqueado, divergência entre valores coletivos e individuais, zero/ausente e interface.
+
+
+### Distância e raio
+Os 399 municípios do Paraná têm coordenadas incorporadas à UI, provenientes de [kelvins/municipios-brasileiros](https://github.com/kelvins/municipios-brasileiros) (licença MIT incluída em `docs/municipios-brasileiros-LICENSE.txt`). A distância padrão é a distância geodésica aproximada entre o município de referência e o município da vaga, sem consulta de localização do aparelho. Distância manual tem prioridade. A referência padrão é Santa Tereza do Oeste; a configuração antiga “Oeste do Paraná” usa o município de distância manual zero. Municípios sem coordenadas reconhecidas ficam a conferir. Dentro de cada grupo de compatibilidade, dentro do raio vem primeiro, distância desconhecida em seguida, fora do raio depois, com a nota ponderada dentro de cada faixa. Configurações → Localização permite ocultar as vagas sabidamente fora do raio, desligado por padrão (salvos permanecem acessíveis). Valores de deslocamento calculados em linha reta são estimativas e não substituem rota rodoviária.

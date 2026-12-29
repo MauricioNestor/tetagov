@@ -24,6 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Preparar extração de PDF e testar
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y poppler-utils
+          node --test tests/*.test.cjs
       - name: Preparar branch do feed
         shell: bash
         run: |
@@ -53,7 +58,7 @@ jobs:
             node collector/public-feed.cjs "$f" "$DIR/data/$(basename "$f")"
           done
           cp collector/out/state.json "$DIR/state.json"
-          printf '%s\n' '# Feed público do TetaGov' 'Gerado pelo GitHub Actions. Links de publicações, não editais verificados.' > "$DIR/README.md"
+          printf '%s\n' '# Feed público do TetaGov' 'Gerado pelo GitHub Actions. Dados estruturados com origem por campo; extração parcial, confira o edital.' > "$DIR/README.md"
           git -C "$DIR" config user.name 'github-actions[bot]'
           git -C "$DIR" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C "$DIR" add .

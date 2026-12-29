@@ -1,0 +1,97 @@
+'use strict';
+// Conservative extraction: facts are scoped to a publication or a single row, never guessed.
+const crypto=require('node:crypto'),fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path');
+const {execFile}=require('node:child_process'),{promisify}=require('node:util');
+const run=promisify(execFile);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const clean=s=>String(s||'').replace(/\s+/g,' ').trim();
+const decode=s=>String(s||'').replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi,(m,k)=>{if(k[0]==='#'){const n=k[1].toLowerCase()==='x'?parseInt(k.slice(2),16):Number(k.slice(1));return n>0&&n<=0x10ffff?String.fromCodePoint(n):' '}return ({amp:'&',nbsp:' ',quot:'"',apos:"'",lt:'<',gt:'>',aacute:'á',atilde:'ã',ccedil:'ç',eacute:'é',iacute:'í',oacute:'ó',otilde:'õ',uacute:'ú',ndash:'–',mdash:'—'})[k.toLowerCase()]||m});
+const strip=s=>clean(decode(String(s||'').replace(/<[^>]*>/g,' ')));
+const amount=String.raw`(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?`;
+function money(s){const t=clean(s).replace(/^R\$\s*/i,'');return new RegExp('^'+amount+'$').test(t)?Number(t.replace(/\./g,'').replace(',','.')):null}
+const fmt=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const months=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function iso(y,m,d){const s=[String(y),String(m).padStart(2,'0'),String(d).padStart(2,'0')].join('-');const a=new Date(s+'T00:00:00Z');return Number.isFinite(+a)&&a.toISOString().slice(0,10)===s?s:null}
+function dates(s){const out=[];for(const m of norm(s).matchAll(/\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b|\b(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s+de\s+(\d{4})\b/g)){const v=m[1]?iso(m[3],m[2],m[1]):iso(m[6],months.indexOf(m[5])+1,m[4]);if(v)out.push(v)}return out}
+function fact(out,k,v,ctx){if(v==null||v==='')return;out[k]=v;out.evidence??={};out.evidence[k]={url:ctx.url,method:ctx.method,...(ctx.page?{page:ctx.page}:{})}}
+function requirement(s){const t=norm(s),r={complete:false};for(const [rx,l] of [[/\b(?:nivel|ensino) superior\b|graduacao em/,'superior'],[/\b(?:nivel|ensino) tecnico\b|curso tecnico/,'tecnico'],[/\b(?:nivel|ensino) medio\b/,'medio'],[/\b(?:nivel|ensino) fundamental\b/,'fundamental']])if(rx.test(t)&&!/(?:incompleto|cursando|em andamento|\bou\b)/.test(t)){r.education=l;break}const c=t.match(/\bcnh\s*(?:categoria\s*)?['"“”]?([abcde])\b(?!\s*(?:ou|\/|e)\s*[abcde]\b)/i);if(c)r.cnh=c[1].toUpperCase();const reg=t.match(/\b(?:registro|inscricao)\s+(?:ativo\s+)?(?:no|na)\s+(crea|cau|coren|crm|cro|crc|oab|crp|crmv|crf|cref)\b/);if(reg)r.credentials=[reg[1].toUpperCase()];const degree=clean(s).match(/(?:gradua[cç][aã]o|ensino superior|n[ií]vel superior|curso superior)\s+em\s+([^,;()]{2,65})(?=,|;|\(|$)/i);if(degree&&!/\bou\b|\be\s+(?:registro|experi[eê]ncia|especializa[cç][aã]o|habilita[cç][aã]o)/i.test(degree[1]))r.degrees=[degree[1].trim()];const technical=clean(s).match(/curso t[eé]cnico\s+em\s+([^,;()]{2,65})(?=,|;|\(|$)/i);if(technical&&!/\bou\b/i.test(technical[1]))r.technical=[technical[1].trim()];if(/graduacao em|curso tecnico em|experiencia|especializacao|registro|habilitacao/.test(t))r.other='Formação ou exigências específicas: consultar a linha do edital';return r}
+function vacancy(s){const t=norm(s);if(/^\d+$/.test(t))return {vacancies:Number(t)};const n=t.match(/^(\d+)\s*vagas?\b/);if(n)return {vacancies:Number(n[1]),...(/cadastro|\bcr\b/.test(t)?{vacancyText:'Cadastro de reserva'}:{})};if(/^(?:cadastro (?:de )?reserva|c\.?\s*r\.?)$/.test(t))return {vacancyText:'Cadastro de reserva'};return {}}
+function aggregate(text,out,ctx){
+ const t=clean(text), n=norm(t);if(!t)return out;
+ const salary=t.match(new RegExp('(?:sal[aá]rios?|remunera[cç][aã]o|vencimentos?(?: b[aá]sicos?)?)\\s*(?:mensais?\\s*)?(?:de\\s+)?(?:at[eé]\\s+|que chegam a\\s+)?R\\$\\s*('+amount+')(?:\\s*(?:a|até|e|–|-)\\s*R\\$\\s*('+amount+'))?','i'));
+ if(salary){const a=money(salary[1]),b=money(salary[2]);if(a!=null){const max=/at[eé]|chegam/i.test(salary[0]);fact(out,'salaryText',b!=null?'Faixa do edital: '+fmt(a)+' a '+fmt(b):max?'Até '+fmt(a)+' (edital)':'Valor anunciado: '+fmt(a)+' (conferir cargo)',ctx)}}
+ const free=/\binscri(?:cao|coes) gratuit[ao]s?\b|\bnao havera cobranca (?:de )?taxa de inscricao\b|\b(?:taxa de inscricao|inscricoes) (?:e|sera|serao) gratuita[s]?\b|\bsem taxa de inscricao\b/.test(n);
+ const fee=t.match(new RegExp('taxa(?:s)? de inscri[cç][aã]o\\s*(?:de|[ée]|ser[aá]|varia(?:m)? de|no valor de|:)\\s*R\\$\\s*('+amount+')(?:\\s*(?:a|até|e|–|-)\\s*R\\$\\s*('+amount+'))?','i'));
+ if(free&&!fee&&!/gratuit[ao]s?\s+(?:somente |apenas )?(?:para|aos?|as)\s+(?!todos|todas)/.test(n))fact(out,'fee',0,ctx);else if(fee){const a=money(fee[1]),b=money(fee[2]);if(a!=null)fact(out,'feeText',b!=null?fmt(a)+' a '+fmt(b)+' (edital)':fmt(a)+' (conferir cargo)',ctx)}
+ const v=n.match(/\b(?:com|preencher|oferece|total de)\s+(\d+)\s+vagas?\b/);if(v)fact(out,'vacancies',Number(v[1]),ctx);
+ if(/\b(?:inscri[cç][aã]o|inscri[cç][oõ]es)\b/i.test(t)&&!/(?:isen[cç][aã]o|recursos?|prorroga[cç][aã]o|condi[cç][oõ]es especiais)/i.test(t)){
+  const ends=t.match(/(?:at[eé](?:\s+as\s+\d{1,2}h(?:\d{2})?\s+de)?|a partir de[^.]{0,80}? a)\s+([^.;]{1,85})/i);const ds=ends?dates(ends[1]):[];
+  if(ds.length===1)fact(out,'deadline',ds[0],ctx);else {const span=t.match(/(?:inscri[cç][oõ]es|inscri[cç][aã]o)[^.]{0,120}?\b(?:de|entre)\s+[^.]{1,100}/i);const list=span?dates(span[0]):[];if(list.length===2&&list[1]>=list[0])fact(out,'deadline',list[1],ctx)}
+ }
+ if(/\binscri[cç][oõ]es\b/i.test(t)&&!/(?:isen[cç][aã]o|recursos?|condi[cç][oõ]es especiais)/i.test(t)){
+ const all=dates(t);if(all.length===2&&all[0]<=all[1])fact(out,'registrationStart',all[0],ctx);
+ const span=n.match(/\b(?:de|entre)\s+(\d{1,2})\s+(?:a|e|ate)\s+(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s+de\s+(\d{4})\b/);
+ if(span){const a=iso(span[4],months.indexOf(span[3])+1,span[1]),b=iso(span[4],months.indexOf(span[3])+1,span[2]);if(a&&b&&a<=b){fact(out,'registrationStart',a,ctx);fact(out,'deadline',b,ctx)}}
+ }
+ if(/\bprova(?:s)? objetiva(?:s)?\b/i.test(t)&&/previst|realizada|aplicada|ocorrer/i.test(t)){const ds=dates(t);if(ds.length===1)fact(out,'exam',ds[0],ctx)}
+ if(/(?:regime|contrata[cç][oõ]es|contratados)[^.]{0,100}\bCLT\b/i.test(t))fact(out,'contract','clt',ctx);
+ if(/regime\s+estatut[aá]rio/i.test(t))fact(out,'contract','stat',ctx);
+ return out;
+}
+function aggregateLines(lines,ctx){const out={};for(const line of lines){const one={};aggregate(line,one,ctx);for(const k of Object.keys(one).filter(k=>k!=='evidence')){if(out[k]===undefined)fact(out,k,one[k],ctx);else if(out[k]!==one[k]){ // prefer a detailed range over a headline max; otherwise don't guess
+ if(k==='salaryText'&&one[k].startsWith('Faixa do edital:'))fact(out,k,one[k],ctx);else if(k==='salaryText'&&typeof out[k]==='string'&&out[k].startsWith('Faixa do edital:'))continue;else {out[k]=null;delete out.evidence[k]}
+ }}}if(out.fee===0&&out.feeText){delete out.fee;delete out.evidence.fee}return out}
+function headers(cells){const c=cells.map(norm),find=r=>c.findIndex(x=>r.test(x));return {title:find(/^(?:cargo|emprego|funcao|ocupacao)(?:\s|$)/),salary:find(/vencimento|remuneracao|salario/),hours:find(/jornada|carga horaria/),vacancies:find(/^(?:vagas|n[ºo.]? de vagas|quantidade de vagas|vagas imediatas)$/),req:find(/escolaridade|requisit|habilitacao|formacao/),fee:find(/taxa.*inscri/),code:find(/^(?:codigo|cod\.?|ref\.?)$/)}}
+function rowCargo(cells,head,ctx){const h=headers(head);if(h.title<0||[h.salary,h.hours,h.vacancies,h.req].every(i=>i<0)||cells.length!==head.length)return null;const title=clean(cells[h.title]);if(!title||title.length>110||!/[\p{L}]/u.test(title)||/^(?:cargo|total|observa[cç][aã]o|requisitos|emprego|fun[cç][aã]o|anexo)\b/i.test(title)||/^(?:\d+\s+)?(?:nivel|ensino)\b/i.test(norm(title)))return null;
+ const o={title,kind:'cargo',requirements:{complete:false},evidence:{title:{url:ctx.url,method:ctx.method,...(ctx.page?{page:ctx.page}:{})}}};if(h.code>=0&&/^[\w.-]{1,15}$/.test(cells[h.code]))o.cargoCode=cells[h.code];
+ if(h.salary>=0&&!/hora|diari|anual|plantao|aula|total|benefici|inclu|gratific|adicional/i.test(norm(head[h.salary]))){const s=money(cells[h.salary]);if(s!=null)fact(o,'salary',s,ctx)}
+ if(h.hours>=0&&!/mensal|diaria|plantao/i.test(norm(head[h.hours]))){const v=clean(cells[h.hours]).match(/^(\d{1,2})\s*(?:h|horas)?\s*(?:semanais|\/sem(?:ana)?)?$/i);if(v&&Number(v[1])>0&&Number(v[1])<=60&&(/seman|h\/s/i.test(norm(head[h.hours]))||/seman|\/sem/i.test(v[0])))fact(o,'hours',Number(v[1]),ctx)}
+ if(h.vacancies>=0)for(const [k,v] of Object.entries(vacancy(cells[h.vacancies])))fact(o,k,v,ctx);
+ if(h.req>=0&&cells[h.req]){o.requirements=requirement(cells[h.req]);fact(o,'requirements',o.requirements,ctx)}
+ if(h.fee>=0){const t=norm(cells[h.fee]);const v=/^(?:gratuit[ao]|isento|sem taxa)$/.test(t)?0:money(cells[h.fee]);if(v!=null)fact(o,'fee',v,ctx)}
+ return Object.keys(o.evidence).length>1?o:null;
+}
+function parseRows(rows,ctx){let head=null,out=[];for(const row of rows){const h=headers(row);if(h.title>=0&&[h.salary,h.hours,h.vacancies,h.req].some(i=>i>=0)){head=row;continue}if(head){const c=rowCargo(row,head,ctx);if(c)out.push(c);else if(row.length!==head.length)head=null}}return out}
+function parseHTML(html,url){const ctx={url,method:'html'};const safe=String(html).replace(/<(script|style|nav|footer|header|aside)\b[^>]*>[\s\S]*?<\/\1>/gi,' ');const article=safe.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1]||safe.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1]||safe;
+ const lines=[...article.matchAll(/<(h1|h2|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)].flatMap(m=>strip(m[2]).split(/(?<=[.!?])\s+(?=[A-ZÀ-Ú])/)).filter(s=>s.length&&s.length<=1500);const parent=aggregateLines(lines,ctx);const cargos=[];
+ // Explicit location in an opening sentence, not a mere mention elsewhere.
+ const lead=lines.slice(0,8).find(s=>/^Em [\p{L}\s'-]{2,55}\s*\(PR\),/iu.test(s));const city=lead?.match(/^Em ([\p{L}\s'-]{2,55})\s*\(PR\),/iu)?.[1]?.trim();if(city)fact(parent,'city',city,ctx);
+ for(const table of article.matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)){const rows=[...table[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].filter(m=>!/(?:rowspan|colspan)\s*=/i.test(m[1])).map(m=>[...m[1].matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/gi)].map(c=>strip(c[2])));cargos.push(...parseRows(rows,ctx))}
+ // PCI commonly lists cargos in a UL after an explicit introduction; only accept item-local vacancy counts.
+ for(const m of article.matchAll(/<(?:ul|ol)\b[^>]*>([\s\S]*?)<\/(?:ul|ol)>/gi)){const pre=strip(article.slice(Math.max(0,m.index-750),m.index));if(!/(?:cargos|empregos|fun[cç][oõ]es)\s*(?:de|s[aã]o|ofertados|dispon[ií]veis|a seguir)?\s*:?\s*$/i.test(pre))continue;for(const li of m[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)){const s=strip(li[1]),v=s.match(/^(.{2,100}?)\s*\((\d+\s*vagas?(?:\s+e\s+cadastro (?:de )?reserva)?|cadastro (?:de )?reserva|CR)\)\s*$/i);if(!v)continue;const o={kind:'cargo',title:v[1],requirements:{complete:false},evidence:{title:ctx}};for(const [k,val] of Object.entries(vacancy(v[2])))fact(o,k,val,ctx);cargos.push(o)}}
+ const links=[];for(const m of article.matchAll(/<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)){try{const u=new URL(decode(m[1]),url),label=strip(m[2]);if(u.protocol==='https:'&&(/\.pdf(?:$|[?#])/i.test(u.href)||/edital (?:de abertura|completo|n[ºo.]?\s*\d+)/i.test(label))&&/edital|abertura|concurso|processo seletivo|anexo/i.test(label+' '+u.pathname)&&!/retifica|gabarito|resultado|homologa|convoca/i.test(norm(label+' '+u.pathname)))links.push(u.href)}catch{}}
+ return {parent,cargos,links:[...new Set(links)].slice(0,3)};
+}
+function combineParents(parents){const out={evidence:{}};for(const a of parents)for(const [k,v] of Object.entries(a)){if(k==='evidence'||v==null)continue;if(!(k in out)){out[k]=v;out.evidence[k]=a.evidence[k]}else if(out[k]!==v){out[k]=null;delete out.evidence[k]}}return out}
+function parsePDF(text,url){const cargos=[],parents=[];for(const [i,page] of text.split('\f').entries()){const ctx={url,method:'pdf',page:i+1};const lines=page.split(/\r?\n/);const rows=lines.map(x=>x.trim().split(/\s{2,}/));cargos.push(...parseRows(rows,ctx));parents.push(aggregateLines(lines.filter(x=>x.length<500),ctx))}return {cargos,parents}}
+async function pdfText(buffer){const dir=await fs.mkdtemp(path.join(os.tmpdir(),'tetagov-pdf-'));try{const f=path.join(dir,'edital.pdf');await fs.writeFile(f,buffer,{mode:0o600});const {stdout}=await run('pdftotext',['-layout','-enc','UTF-8','-f','1','-l','35',f,'-'],{maxBuffer:3*1024*1024,timeout:15000});return stdout}finally{await fs.rm(dir,{recursive:true,force:true})}}
+function permitted(url){try{const u=new URL(url),h=u.hostname.toLowerCase();return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&(h==='pciconcursos.com.br'||h.endsWith('.pciconcursos.com.br')||h==='pci.app.br'||h.endsWith('.pci.app.br')||h.endsWith('.gov.br')||h.endsWith('.leg.br')||h.endsWith('.edu.br')||h==='legalleconcursos.com.br'||h.endsWith('.legalleconcursos.com.br')||h==='fundatec.org.br'||h.endsWith('.fundatec.org.br')||h==='www.diariomunicipal.com.br'||h==='diariomunicipal.com.br')}catch{return false}}
+const robots=new Map();
+async function download(url,{robot=false,depth=0}={}){if(!permitted(url)||depth>4)throw Error('Host não autorizado');const u=new URL(url);if(!robot&&!(await robotsAllowed(u)))throw Error('Acesso automatizado não confirmado');const r=await fetch(url,{redirect:'manual',headers:{'User-Agent':'TetaGov/0.2 (public competition metadata; moderate collection)',Accept:robot?'text/plain':'text/html, application/pdf, text/plain'},signal:AbortSignal.timeout(10000)});if(r.status>=300&&r.status<400&&r.headers.get('location')){await r.body?.cancel();const next=new URL(r.headers.get('location'),u);if(robot&&next.origin!==u.origin)throw Error('Robots redirecionado');return download(next.href,{robot,depth:depth+1})}if(!r.ok){await r.body?.cancel();throw Error('HTTP '+r.status)}const max=robot?512*1024:12*1024*1024;if(Number(r.headers.get('content-length'))>max){await r.body?.cancel();throw Error('Documento grande demais')}let size=0;const chunks=[];for await(const c of r.body){size+=c.length;if(size>max)throw Error('Documento grande demais');chunks.push(Buffer.from(c))}return {url:u.href,body:Buffer.concat(chunks),type:r.headers.get('content-type')||''}}
+async function robotsAllowed(u){if(!robots.has(u.origin))robots.set(u.origin,(async()=>{try{return (await download(u.origin+'/robots.txt',{robot:true})).body.toString('utf8')}catch(e){return e.message==='HTTP 404'?'':null}})());const source=await robots.get(u.origin);if(source===null)return false;let active=false,seenRule=false;for(const line of source.split(/\r?\n/)){const m=line.replace(/#.*/,'').match(/^\s*(User-agent|Disallow|Allow):\s*(.*?)\s*$/i);if(!m)continue;if(m[1].toLowerCase()==='user-agent'){const hit=m[2]==='*'||/tetagov/i.test(m[2]);active=seenRule?hit:active||hit;seenRule=false;continue}seenRule=true;if(active&&m[1].toLowerCase()==='disallow'&&m[2]){const pattern=m[2].replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\\\$$/,'$');if(new RegExp('^'+pattern).test(u.pathname+u.search))return false}}return true}
+const id=(parent,c)=>parent+':cargo:'+crypto.createHash('sha256').update(norm(c.title)).digest('hex').slice(0,16);
+function mergeFacts(a,b){const result={...a,evidence:{...a.evidence}};for(const [k,v] of Object.entries(b)){if(k==='evidence'||v===undefined)continue;result[k]=v;if(b.evidence?.[k])result.evidence[k]=b.evidence[k];else if(v===null)delete result.evidence[k]}return result}
+function materialize(parent,cargos){
+ const byName=new Map();for(const c of cargos){const k=norm(c.title);const old=byName.get(k);
+ if(old&&old.cargoCode&&c.cargoCode&&old.cargoCode!==c.cargoCode){byName.set(k+' '+c.cargoCode,c);continue}
+ if(!old){byName.set(k,c);continue}
+ const merged=mergeFacts(old,c);
+ for(const field of ['salary','hours','vacancies','fee'])if(old[field]!=null&&c[field]!=null&&old[field]!==c[field]){delete merged[field];delete merged.evidence[field]}
+ byName.set(k,merged);
+ }
+ return [...byName.entries()].map(([key,c])=>{
+ const shared={};for(const k of ['fee','deadline','registrationStart','exam','contract'])if(parent[k]!=null&&parent.evidence?.[k])fact(shared,k,parent[k],parent.evidence[k]);
+ const merged=mergeFacts(shared,c);const pages=[...new Set(Object.values(merged.evidence).filter(e=>e.method==='pdf'&&e.page).map(e=>e.page))].sort((a,b)=>a-b);
+ return {...merged,id:id(parent.id,{title:key}),parentId:parent.id,kind:'cargo',source:parent.source,url:parent.url,city:parent.city,cityId:parent.cityId,uf:parent.uf,date:parent.date,dateBasis:parent.dateBasis,organization:parent.organization,officialUrl:parent.officialUrl,...(pages.length?{page:pages.join(', ')}:{})}
+ })
+}
+async function enrich(parent,{fetchDocument=download,extractPDF=pdfText}={}){const headline=aggregateLines([parent.title],{url:parent.url,method:'title'});let p={...parent,evidence:{...parent.evidence}},cargos=[],links=[];for(const [k,v] of Object.entries(headline))if(k!=='evidence'&&p[k]==null&&v!=null)fact(p,k,v,headline.evidence[k]);if(!['PCI Concursos','Diário Municipal AMP','DIOE Paraná','Querido Diário'].includes(parent.source)&&!parent.officialUrl&&!permitted(parent.url))return {parent:p,cargos:[],status:'skipped'};
+ // Whole gazettes and supplements can contain unrelated notices. No cross-notice extraction.
+ if(['Querido Diário','DIOE Paraná'].includes(parent.source))return {parent:p,cargos:[],status:'skipped'};
+ let status='ok';try{const d=await fetchDocument(parent.url);if(d.body.subarray(0,5).toString()==='%PDF-'){const z=parsePDF(await extractPDF(d.body),d.url);cargos.push(...z.cargos);p.officialUrl=d.url;p=mergeFacts(p,combineParents(z.parents));if(!z.cargos.length)status='partial'}else if(/html|text/i.test(d.type)){const z=parseHTML(d.body.toString('utf8'),d.url);if(z.parent.city&&parent.city&&!/localidade a confirmar|munic[ií]pio n[aã]o informado/i.test(parent.city)){delete z.parent.city;delete z.parent.evidence.city}p=mergeFacts(p,z.parent);if(z.parent.feeText||z.parent.fee===null){delete p.fee;delete p.evidence.fee}cargos.push(...z.cargos);links=z.links;if(!z.cargos.length)status='partial'}else status='partial'}catch{status='partial'}
+ if(parent.officialUrl&&parent.officialUrl!==parent.url)links.unshift(parent.officialUrl);
+ // Multiple attachments may be amendments or unrelated; only process one opening edital when unambiguous.
+ links=[...new Set(links)].filter(permitted);if(links.length===1){try{const d=await fetchDocument(links[0]);if(d.body.subarray(0,5).toString()==='%PDF-'){const z=parsePDF(await extractPDF(d.body),d.url);p.officialUrl=d.url;cargos.push(...z.cargos);p=mergeFacts(p,combineParents(z.parents));if(z.cargos.length)status='ok';else status='partial'}}catch{status='partial'}}else if(links.length>1)status='partial';
+ const rows=materialize(p,cargos);if(!rows.length||rows.some(c=>c.salary==null||c.hours==null))status='partial';p.enrichment=status;return {parent:p,cargos:rows,status};
+}
+module.exports={money,dates,aggregate,aggregateLines,parseHTML,parsePDF,materialize,enrich,permitted,pdfText};

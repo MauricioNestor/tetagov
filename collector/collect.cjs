@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),C=require('../web/core.js');
+const E=require('./enrich.cjs');
 const publicMode=process.env.TETAGOV_PUBLIC==='1';
 const BASE=__dirname,config=JSON.parse(fs.readFileSync(path.join(BASE,'config.json'),'utf8')),root=path.resolve(process.env.TETAGOV_OUTPUT||path.join(BASE,'out'));
 const digest=s=>crypto.createHash('sha256').update(String(s)).digest('hex').slice(0,24);
@@ -60,7 +61,23 @@ async function main(){
  const stateFile=path.join(root,'state.json'),state=load(stateFile,{}),outFile=path.join(root,'data',date+'.json'),old=load(outFile,{items:[]});
  const tasks=[['Querido Diário',config.queridoDiario,()=>qd(date)],['Editais do Brasil',config.editaisDoBrasil&&!publicMode,edb],['QAPI',config.qapi&&!publicMode,qapi],['PCI Concursos',config.pci,pci],['Diário Municipal AMP',true,()=>amp(date)],['DIOE Paraná',true,()=>dioe(date)],['Dados.gov.br',config.dadosGov,dados],...(config.portals||[]).filter(e=>!['Diário Municipal AMP','DIOE Paraná'].includes(e.name)).map(e=>[e.name,true,()=>portal(e)])];
  const sources=[],items=[];for(const [name,on,fn] of tasks){if(!on){sources.push({name,status:'disabled'});continue}try{const r=await fn();const count=r.items.length;for(const raw of r.items){const previous=state[raw.id];const hash=digest(JSON.stringify(raw));let o={...raw};if(!o.date){if(previous&&previous.hash===hash){if(previous.date!==date)continue;o.date=date}else{o.date=date;o.dateBasis='observed';if(previous){o.revision=true;o.previousDate=previous.date}}}if(o.date===date)items.push(o);state[raw.id]={hash,date:o.date};}sources.push({name,status:r.status||(r.warnings?.length?'partial':'ok'),count,note:r.note||r.warnings?.join('; '),catalog:r.catalog});}catch(e){sources.push({name,status:'error',note:String(e.message).slice(0,300)})}}
- const unique=C.unique([...old.items,...items]);atomic(outFile,{schemaVersion:1,date,generatedAt:new Date().toISOString(),sources,items:unique});atomic(stateFile,state);console.log(JSON.stringify({date,items:unique.length,sources},null,2));
+ // Keep the original publication and stable identifiers; refresh its facts independently of the discovery hash.
+ const combined=new Map((old.items||[]).map(o=>[o.id,o]));
+ for(const raw of items){const previous=combined.get(raw.id);combined.set(raw.id,{...previous,...raw,evidence:previous?.evidence});}
+ const eligible=[...combined.values()].filter(o=>o.kind==='publication'&&!['Querido Diário','DIOE Paraná'].includes(o.source));
+ // Previously unsuccessful/unprocessed records are retried, with PCI prioritized and a bounded runtime.
+ const priority=o=>o.source==='PCI Concursos'?0:1;
+ eligible.sort((a,b)=>priority(a)-priority(b)||(a.enrichment==='ok')-(b.enrichment==='ok')||String(a.id).localeCompare(String(b.id)));
+ const limit=Math.min(60,Math.max(1,Number(process.env.TETAGOV_ENRICH_LIMIT)||45)), until=Date.now()+240000;
+ const candidates=eligible.slice(0,limit);let checked=0,successful=0,partial=0,cargoCount=0,next=0;
+ async function worker(){while(next<candidates.length&&Date.now()<until){const o=C.resolveCity(candidates[next++],C.settings());try{
+  const result=await E.enrich(o);checked++;if(result.status==='ok')successful++;else partial++;
+  combined.set(o.id,result.parent);
+  for(const c of result.cargos){const prior=combined.get(c.id);if(prior&&result.status==='partial'&&Object.values(prior.evidence||{}).some(e=>e.method==='pdf')&&!Object.values(c.evidence||{}).some(e=>e.method==='pdf'))continue;combined.set(c.id,c);cargoCount++}
+ }catch{checked++;partial++}await new Promise(r=>setTimeout(r,200));}}
+ await Promise.all([worker(),worker()]);
+ sources.push({name:'Enriquecimento',status:partial||checked<eligible.length?'partial':'ok',count:cargoCount,note:checked+' publicações consultadas; '+successful+' com cargos identificados; '+partial+' parciais; '+Math.max(0,eligible.length-checked)+' pendentes'});
+ const unique=[...combined.values()];atomic(outFile,{schemaVersion:1,date,generatedAt:new Date().toISOString(),sources,items:unique});atomic(stateFile,state);console.log(JSON.stringify({date,items:unique.length,sources},null,2));
 }
 module.exports={edbMap,qapiMap,pciParse,ampParse,dioeParse,anchors,publication};
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});
