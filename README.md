@@ -1,0 +1,73 @@
+# TetaGov · v0.1.0
+
+Radar pessoal de concursos públicos, processos seletivos e publicações relacionadas. O app prioriza oportunidades pelas preferências do usuário, sem remover cargos incompatíveis.
+
+## Experimentar agora
+Abra `preview.html` no navegador. O modo inicial usa **dados inteiramente fictícios**. Feed diário, cards expansíveis, favoritos, compartilhamento, configurações e ordenação estão disponíveis na mesma interface usada na APK. A troca para fontes reais fica em Configurações → Fontes de dados. Não há cadastro.
+
+## Gerar APK (Android)
+Requisitos: Android Studio com Android SDK 35, JDK 17, Gradle 8.9; Node.js 20+ apenas para regerar a interface ou rodar testes.
+
+1. Extraia o ZIP. Abra a pasta TetaGov no Android Studio e aguarde a sincronização do Gradle.
+2. Em Build → Build APK(s), compile a variante debug. Também funciona com `gradle :app:assembleDebug` se Gradle 8.9 estiver instalado.
+3. Saída: `app/build/outputs/apk/debug/app-debug.apk`.
+
+Alternativa: importe a pasta como repositório privado GitHub com branch main. A action **Gerar APK** pode ser disparada manualmente; o artefato TetaGov-APK contém a APK debug.
+Não há assinatura release nem publicação em loja neste MVP.
+
+A interface é HTML/CSS/JS local em uma Activity Java. A ponte Android executa HTTPS sem depender de CORS, abre fontes no navegador e compartilha textos pelo seletor do Android. A APK não usa bibliotecas de UI externas. O perfil permanece no armazenamento local.
+
+## Fontes
+| Fonte | Estratégia | Dependências/limitações |
+|---|---|---|
+| Querido Diário | API `/gazettes`, direto no app e no coletor | Cidades por código IBGE; diários não são editais exclusivamente; cobertura variável |
+| Editais do Brasil | Catálogo aberto `/concursos.json`, no app e coletor; API autenticada opcional no coletor | Esquema do catálogo aberto precisa ser confirmado em uso real; nunca apresenta salário máximo do edital como salário do cargo |
+| QAPI | `/api/concursos` no coletor | Chave e opt-in de cobrança; paginação limitada; requisitos e valores textuais preservados |
+| PCI Concursos | Parser de links de notícias da região Sul referentes ao PR | HTML público, respeita verificação conservadora de robots; pode precisar adaptação; notícia não equivale a edital |
+| Diário Municipal AMP | Pesquisa pública por período e termos e parser de links de matéria | Primeira página por termo; parser experimental; caso não seja reconhecido, status parcial ou manual |
+| DIOE Paraná | Parser experimental das edições mais recentes | Procura suplemento com data explícita; não cobre toda a pesquisa histórica |
+| Dados.gov.br | Busca de catálogo por “concurso público” | Pode exigir chave; metadados de bases não são cargos e ficam separados no status da coleta |
+| Outros portais municipais | Configurador de listagens HTML públicas em `collector/config.json` | Cadastre o URL e a cidade; parser de links com títulos relevantes, sem garantia de cobertura |
+
+URLs documentais: https://docs.queridodiario.ok.org.br/pt-br/latest/utilizando/api-publica.html ; https://editaisdobrasil.com/desenvolvedores/docs ; https://qapi.otunac.com/docs/concursos ; https://www.pciconcursos.com.br/noticias/sul/ ; https://www.diariomunicipal.com.br/amp/pesquisar ; https://www.documentos.dioe.pr.gov.br/dioe/localizar.do ; https://dados.gov.br/swagger-ui/index.html .
+
+O modo direto consulta QD e catálogo aberto EDB. Para incluir todas as outras fontes, execute o coletor Node.js 20+ (sem dependências npm). Chaves ficam somente no ambiente do coletor.
+
+```sh
+node collector/collect.cjs
+# ou uma data ISO:
+node collector/collect.cjs 2026-12-29
+```
+
+Para ativar APIs autenticadas, configure EDB_KEY, QAPI_KEY e/ou DADOS_GOV_KEY conforme necessário. EDB/QAPI só fazem chamadas pagas quando ENABLE_PAID=1. O limite maxPaidPages é 1 por padrão e pode ser ajustado conscientemente; não há cobrança automática no app. Dados.gov.br tem chave opcional na implementação. Não compartilhe as chaves nem coloque-as nos arquivos JSON.
+O workflow **Atualizar feed público** roda a cada seis horas, por push ou manualmente. Publica apenas links e metadados mínimos na branch feed; não usa APIs pagas. O coletor local pode gerar arquivos completos para uso próprio. Confira os termos antes de distribuir dados.
+
+O coletor gera `collector/out/data/YYYY-MM-DD.json` e `state.json`. O segundo guarda histórico de detecção local. O primeiro pode ser importado no app em Configurações → Fontes de dados ou hospedado por conta própria em HTTPS (idealmente privado conforme os termos das fontes). Informe a URL com `{date}` substituível, como https://seu-servidor.example/data/{date}.json. No navegador, o host precisa permitir CORS. Em caso de falha, o app preserva o cache e informa consulta parcial.
+
+## Relevância
+1. Compatíveis; 2. indeterminados; 3. incompatíveis. Cada grupo é ordenado pela nota ponderada. Distâncias são informadas manualmente; não se assume distância de estrada.
+Pesos iniciais: remuneração 30, localização 20, estabilidade 25, jornada 15, carreira 10. Os pesos são relativos e normalizados. Informação ausente não vira 0; a cobertura da nota é mostrada à parte. Requisitos ambíguos ficam indeterminados. O valor por hora inclui opcionalmente o tempo de deslocamento. Descontos e benefícios desconhecidos não são inventados; a estimativa informa quando usa o bruto.
+
+Para registros de catálogo sem data oficial, a data mostrada é a primeira detecção (não a publicação). O coletor guarda uma revisão quando o conteúdo de um registro sem data muda. Deduplicação exata por ID; cruzamento semântico entre fontes e extração completa de cargos de PDFs não estão implementados. Cargos individuais só aparecem quando a fonte estruturada os fornece no esquema documentado.
+
+## Testes
+```sh
+node --test tests/*.test.cjs
+node web/build.cjs
+```
+A suíte verifica relevância, compatibilidade, estimativas, parsers com fixtures e renderização/interações via simulação do DOM. O teste opcional `node tests/browser-check.cjs` usa Playwright e Chromium (ajuste CHROMIUM_PATH se necessário) e requer a dependência instalada.
+A compilação Android, o layout em navegador real e as integrações em rede não puderam ser validados neste ambiente sem SDK, binário Chromium e acesso direto às APIs externas.
+
+## Próximas etapas
+- Validar cada integração com requisições reais e chaves autorizadas; registrar falhas, ajustar seletores HTML.
+- Extrair tabelas de cargos, requisitos e salários dos editais, com página de evidência; tratar retificações e planos de carreira.
+- Agendamento e notificações nativas em segundo plano; distâncias por rota.
+- Assinatura de APK release e hospedagem privada do feed, se desejado.
+
+## Backend público deste repositório
+Em `MauricioNestor/tetagov`, o workflow Atualizar feed público roda em push, a cada seis horas e por execução manual. Ele prepara e atualiza a branch `feed`, disponibilizando o JSON em:
+https://raw.githubusercontent.com/MauricioNestor/tetagov/feed/data/YYYY-MM-DD.json
+
+O Android inicia em modo real, com esta URL configurada. A prévia web permanece em modo demonstrativo, podendo ser alternada para real.
+A branch pública contém apenas links e metadados mínimos de fontes públicas; não distribui trechos de diários, catálogos comerciais ou credenciais. Editais do Brasil é consultado diretamente no app pelo catálogo aberto. A API QAPI e os endpoints autenticados permanecem disponíveis no coletor local, mas não republicados no feed público. Os status parciais ou erros são exibidos conforme a consulta.
+A configuração dos requisitos deve ser preenchida pelo usuário na primeira utilização real; nenhuma qualificação específica é presumida pela APK.
