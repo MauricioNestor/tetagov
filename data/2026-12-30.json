@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-30",
+  "generatedAt": "2026-12-30T06:46:25.152Z",
+  "sources": [
+    {
+      "name": "Querido Diário",
+      "status": "partial",
+      "count": 0
+    },
+    {
+      "name": "Editais do Brasil",
+      "status": "disabled",
+      "note": "Catálogo consultado diretamente no aplicativo; não republicado."
+    },
+    {
+      "name": "QAPI",
+      "status": "disabled",
+      "note": "API opcional para coleta local; não republicada."
+    },
+    {
+      "name": "PCI Concursos",
+      "status": "ok",
+      "count": 28
+    },
+    {
+      "name": "Diário Municipal AMP",
+      "status": "ok",
+      "count": 4
+    },
+    {
+      "name": "DIOE Paraná",
+      "status": "manual",
+      "count": 0
+    },
+    {
+      "name": "Dados.gov.br",
+      "status": "error"
+    },
+    {
+      "name": "Prefeituras municipais",
+      "status": "manual",
+      "count": 0
+    },
+    {
+      "name": "Enriquecimento",
+      "status": "partial",
+      "count": 0,
+      "note": "5 publicações consultadas; 0 com cargos identificados; 5 parciais; 0 pendentes"
+    }
+  ],
+  "items": [
+    {
+      "id": "PCI Concursos:5a4923745207983684735787",
+      "kind": "publication",
+      "title": "Prefeitura de Cafelândia - PR abre concurso público com 166 vagas e salários de até R$ 26 mil",
+      "city": "Cafelândia",
+      "cityId": "4103453",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-cafelandia-pr-abre-concurso-publico-com-166-vagas-e-salarios-de-ate-26-mil",
+      "salaryText": "Até R$ 26,00 (edital)",
+      "vacancies": 166,
+      "exam": "2027-02-21",
+      "contract": "stat",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {
+        "salaryText": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-cafelandia-pr-abre-concurso-publico-com-166-vagas-e-salarios-de-ate-26-mil",
+          "method": "html"
+        },
+        "vacancies": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-cafelandia-pr-abre-concurso-publico-com-166-vagas-e-salarios-de-ate-26-mil",
+          "method": "html"
+        },
+        "exam": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-cafelandia-pr-abre-concurso-publico-com-166-vagas-e-salarios-de-ate-26-mil",
+          "method": "html"
+        },
+        "contract": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-cafelandia-pr-abre-concurso-publico-com-166-vagas-e-salarios-de-ate-26-mil",
+          "method": "html"
+        }
+      }
+    },
+    {
+      "id": "Diário Municipal AMP:b973a100dc1eed0f56c22e02",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/391CAFDB",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    },
+    {
+      "id": "Diário Municipal AMP:7f060d39f9e8205b03c8d5bd",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/A544C854",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    },
+    {
+      "id": "Diário Municipal AMP:b3d36bf7f86aaabcbc9fe698",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Cascavel",
+      "cityId": "4104808",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/090A1D8A",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    },
+    {
+      "id": "Diário Municipal AMP:3d32391fdaddb706a1ff6d2a",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/9520CB7E",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    }
+  ]
+}
