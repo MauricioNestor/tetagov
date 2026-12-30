@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-30",
-  "generatedAt": "2026-12-30T06:46:25.152Z",
+  "generatedAt": "2026-12-30T23:30:44.251Z",
   "sources": [
     {
       "name": "Querido Diário",
@@ -21,7 +21,7 @@
     {
       "name": "PCI Concursos",
       "status": "ok",
-      "count": 28
+      "count": 30
     },
     {
       "name": "Diário Municipal AMP",
@@ -45,8 +45,8 @@
     {
       "name": "Enriquecimento",
       "status": "partial",
-      "count": 0,
-      "note": "5 publicações consultadas; 0 com cargos identificados; 5 parciais; 0 pendentes"
+      "count": 3,
+      "note": "7 publicações consultadas; 0 com cargos identificados; 7 parciais; 0 pendentes"
     }
   ],
   "items": [
@@ -152,6 +152,183 @@
       },
       "enrichment": "partial",
       "evidence": {}
+    },
+    {
+      "id": "PCI Concursos:b1339df9e12101e9636ea19f",
+      "kind": "publication",
+      "title": "Prefeitura de Diamante D'Oeste - PR abre processo seletivo para professores substitutos",
+      "city": "Diamante D'Oeste",
+      "cityId": "4107157",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-diamante-doeste-pr-abre-processo-seletivo-para-professores-substitutos",
+      "fee": 0,
+      "registrationStart": "2027-01-06",
+      "deadline": "2027-01-15",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {
+        "deadline": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-diamante-doeste-pr-abre-processo-seletivo-para-professores-substitutos",
+          "method": "html"
+        },
+        "registrationStart": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-diamante-doeste-pr-abre-processo-seletivo-para-professores-substitutos",
+          "method": "html"
+        },
+        "fee": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-diamante-doeste-pr-abre-processo-seletivo-para-professores-substitutos",
+          "method": "html"
+        }
+      }
+    },
+    {
+      "id": "PCI Concursos:c9279fca260ec3f19a8ef9cc",
+      "kind": "publication",
+      "title": "Prefeitura de Icaraíma - PR abre processo seletivo com salários de até R$ 4.937,13",
+      "city": "Icaraíma",
+      "cityId": "4109906",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+      "salaryText": "Até R$ 4.937,13 (edital)",
+      "registrationStart": "2027-01-06",
+      "deadline": "2027-01-22",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {
+        "salaryText": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "deadline": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "registrationStart": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        }
+      }
+    },
+    {
+      "id": "PCI Concursos:c9279fca260ec3f19a8ef9cc:cargo:6acc6242fc3cde7e",
+      "parentId": "PCI Concursos:c9279fca260ec3f19a8ef9cc",
+      "kind": "cargo",
+      "title": "Psicóloga",
+      "city": "Icaraíma",
+      "cityId": "4109906",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+      "vacancies": 1,
+      "registrationStart": "2027-01-06",
+      "deadline": "2027-01-22",
+      "requirements": {
+        "complete": false
+      },
+      "evidence": {
+        "deadline": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "registrationStart": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "title": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "vacancies": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        }
+      }
+    },
+    {
+      "id": "PCI Concursos:c9279fca260ec3f19a8ef9cc:cargo:44a2d07fcd68a108",
+      "parentId": "PCI Concursos:c9279fca260ec3f19a8ef9cc",
+      "kind": "cargo",
+      "title": "Técnico em Enfermagem",
+      "city": "Icaraíma",
+      "cityId": "4109906",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+      "vacancies": 2,
+      "registrationStart": "2027-01-06",
+      "deadline": "2027-01-22",
+      "requirements": {
+        "complete": false
+      },
+      "evidence": {
+        "deadline": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "registrationStart": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "title": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "vacancies": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        }
+      }
+    },
+    {
+      "id": "PCI Concursos:c9279fca260ec3f19a8ef9cc:cargo:e11b4b55dbf15ac5",
+      "parentId": "PCI Concursos:c9279fca260ec3f19a8ef9cc",
+      "kind": "cargo",
+      "title": "Enfermeiro",
+      "city": "Icaraíma",
+      "cityId": "4109906",
+      "uf": "PR",
+      "date": "2026-12-30",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+      "vacancies": 1,
+      "registrationStart": "2027-01-06",
+      "deadline": "2027-01-22",
+      "requirements": {
+        "complete": false
+      },
+      "evidence": {
+        "deadline": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "registrationStart": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "title": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        },
+        "vacancies": {
+          "url": "https://www.pciconcursos.com.br/noticias/prefeitura-de-icaraima-pr-abre-processo-seletivo-com-salarios-de-ate-4937",
+          "method": "html"
+        }
+      }
     }
   ]
 }
