@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-31",
+  "generatedAt": "2026-12-31T06:44:05.090Z",
+  "sources": [
+    {
+      "name": "Querido Diário",
+      "status": "partial",
+      "count": 0
+    },
+    {
+      "name": "Editais do Brasil",
+      "status": "disabled",
+      "note": "Catálogo consultado diretamente no aplicativo; não republicado."
+    },
+    {
+      "name": "QAPI",
+      "status": "disabled",
+      "note": "API opcional para coleta local; não republicada."
+    },
+    {
+      "name": "PCI Concursos",
+      "status": "ok",
+      "count": 30
+    },
+    {
+      "name": "Diário Municipal AMP",
+      "status": "ok",
+      "count": 5
+    },
+    {
+      "name": "DIOE Paraná",
+      "status": "manual",
+      "count": 0
+    },
+    {
+      "name": "Dados.gov.br",
+      "status": "error"
+    },
+    {
+      "name": "Prefeituras municipais",
+      "status": "manual",
+      "count": 0
+    },
+    {
+      "name": "Enriquecimento",
+      "status": "partial",
+      "count": 0,
+      "note": "5 publicações consultadas; 0 com cargos identificados; 5 parciais; 0 pendentes"
+    }
+  ],
+  "items": [
+    {
+      "id": "Diário Municipal AMP:1bc5a8452e2bda41fcd48ffb",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-31",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/93A3A901",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    },
+    {
+      "id": "Diário Municipal AMP:82624134aaf68504c275038f",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-31",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/0C44AE17",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    },
+    {
+      "id": "Diário Municipal AMP:bd67bb5d54699cbea27e6dc2",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-31",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/ADE67760",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    },
+    {
+      "id": "Diário Municipal AMP:d1dde090bf258e1507514e46",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-31",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/6D65E9FD",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    },
+    {
+      "id": "Diário Municipal AMP:ac2f22cdb3f54d81b4845646",
+      "kind": "publication",
+      "title": "Publicação de concurso ou seleção — consultar matéria",
+      "city": "Localidade a confirmar",
+      "uf": "PR",
+      "date": "2026-12-31",
+      "dateBasis": "publication",
+      "source": "Diário Municipal AMP",
+      "url": "https://www.diariomunicipal.com.br/amp/materia/8109B10C",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {}
+    }
+  ]
+}
