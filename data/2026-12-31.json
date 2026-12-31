@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "date": "2026-12-31",
-  "generatedAt": "2026-12-31T06:44:05.090Z",
+  "generatedAt": "2026-12-31T19:57:49.260Z",
   "sources": [
     {
       "name": "Querido Diário",
@@ -21,7 +21,7 @@
     {
       "name": "PCI Concursos",
       "status": "ok",
-      "count": 30
+      "count": 31
     },
     {
       "name": "Diário Municipal AMP",
@@ -45,8 +45,8 @@
     {
       "name": "Enriquecimento",
       "status": "partial",
-      "count": 0,
-      "note": "5 publicações consultadas; 0 com cargos identificados; 5 parciais; 0 pendentes"
+      "count": 1,
+      "note": "6 publicações consultadas; 0 com cargos identificados; 6 parciais; 0 pendentes"
     }
   ],
   "items": [
@@ -129,6 +129,78 @@
       },
       "enrichment": "partial",
       "evidence": {}
+    },
+    {
+      "id": "PCI Concursos:004c04f27f33995ca7f26136",
+      "kind": "publication",
+      "title": "UTFPR - PR: Processo seletivo abre vaga para professor com salário de até R$ 8.340,33",
+      "city": "Londrina",
+      "uf": "PR",
+      "date": "2026-12-31",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+      "salaryText": "Até R$ 8.340,33 (edital)",
+      "registrationStart": "2027-01-04",
+      "deadline": "2027-01-24",
+      "requirements": {
+        "complete": false
+      },
+      "enrichment": "partial",
+      "evidence": {
+        "salaryText": {
+          "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+          "method": "html"
+        },
+        "deadline": {
+          "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+          "method": "html"
+        },
+        "registrationStart": {
+          "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+          "method": "html"
+        },
+        "city": {
+          "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+          "method": "html"
+        }
+      }
+    },
+    {
+      "id": "PCI Concursos:004c04f27f33995ca7f26136:cargo:2976ffd84729e5d6",
+      "parentId": "PCI Concursos:004c04f27f33995ca7f26136",
+      "kind": "cargo",
+      "title": "Professor substituto de Matemática",
+      "city": "Londrina",
+      "uf": "PR",
+      "date": "2026-12-31",
+      "dateBasis": "observed",
+      "source": "PCI Concursos",
+      "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+      "vacancies": 1,
+      "registrationStart": "2027-01-04",
+      "deadline": "2027-01-24",
+      "requirements": {
+        "complete": false
+      },
+      "evidence": {
+        "deadline": {
+          "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+          "method": "html"
+        },
+        "registrationStart": {
+          "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+          "method": "html"
+        },
+        "title": {
+          "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+          "method": "html"
+        },
+        "vacancies": {
+          "url": "https://www.pciconcursos.com.br/noticias/utfpr-pr-processo-seletivo-abre-vaga-para-professor-com-salario-de-ate-8340",
+          "method": "html"
+        }
+      }
     }
   ]
 }
