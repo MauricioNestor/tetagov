@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "date": "2027-01-02",
+  "generatedAt": "2027-01-02T06:42:04.998Z",
+  "sources": [
+    {
+      "name": "Querido Diário",
+      "status": "partial",
+      "count": 0
+    },
+    {
+      "name": "Editais do Brasil",
+      "status": "disabled",
+      "note": "Catálogo consultado diretamente no aplicativo; não republicado."
+    },
+    {
+      "name": "QAPI",
+      "status": "disabled",
+      "note": "API opcional para coleta local; não republicada."
+    },
+    {
+      "name": "PCI Concursos",
+      "status": "ok",
+      "count": 31
+    },
+    {
+      "name": "Diário Municipal AMP",
+      "status": "ok",
+      "count": 0
+    },
+    {
+      "name": "DIOE Paraná",
+      "status": "manual",
+      "count": 0
+    },
+    {
+      "name": "Dados.gov.br",
+      "status": "error"
+    },
+    {
+      "name": "Prefeituras municipais",
+      "status": "manual",
+      "count": 0
+    },
+    {
+      "name": "Enriquecimento",
+      "status": "ok",
+      "count": 0,
+      "note": "0 publicações consultadas; 0 com cargos identificados; 0 parciais; 0 pendentes"
+    }
+  ],
+  "items": []
+}
